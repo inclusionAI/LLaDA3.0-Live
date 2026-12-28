@@ -1,0 +1,46 @@
+hf/run_duplex.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 5,12-18,20,23-26,33,36-37,43-46,48-57,64-77,113-114
+hf/tests/test_replay.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 7,10,16,25-67,69-70,93-94
+sglang/benchmarks/verify_selfspec_sglang.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 16,130
+sglang/src/duplex_live/llada_live_stream.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 13,73-74,95
+hf/llada_live_thinker/duplex_llada_live.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 11,122
+sglang/src/duplex_live/duplex_protocol.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 33-34
+sglang/tests/test_speech_decode.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 11,15-17,19-67
+hf/llada_live_thinker/duplex_protocol.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 33-34
+sglang/tests/test_clover_sampling.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 18,120-135
+  s_e193c588b3a1c2::t_754c680a5ad4cf 136
+hf/tests/test_duplex.py
+  s_e193c588b3a1c2::t_b24e593c42d6ba 227-228
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 29-32,124,129,133,203-226
+sglang/src/duplex_live/selfspec_frontend.py
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 287,294,388
+hf/docs/cookbook/llada_live_hf.md
+  s_e193c588b3a1c2::t_c8b8b8e47ee818 80-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "e8f6cfd1ce7bbbc1d1b7de3e53008bf388739742",
+  "prompts": {},
+  "sessions": {
+    "s_e193c588b3a1c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bc0c-0b61-79d2-8b02-fd597e785f65",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "weilingxiao <weilingxiao@U-GXQK9LL6-0607.local>"
+    }
+  },
+  "trace_turns": {
+    "t_c8b8b8e47ee818": 10
+  }
+}
