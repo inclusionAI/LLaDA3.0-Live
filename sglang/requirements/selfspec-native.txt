@@ -1,0 +1,11 @@
+# The exercised CUDA 13 image supplies the remaining serving dependencies.
+# scripts/prepare_sglang.py supplies SGLang from the pinned public tree.
+torch==2.13.0
+triton==3.7.1
+transformers==5.12.1
+sglang-kernel==0.4.7
+flashinfer-python==0.6.18
+torchvision==0.28.0
+fla-core==0.5.1
+tokenizers==0.22.2
+huggingface-hub==1.22.0

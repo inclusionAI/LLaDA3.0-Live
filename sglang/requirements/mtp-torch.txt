@@ -1,0 +1,10 @@
+# Install a PyTorch build for the target device first.
+tokenizers==0.22.2
+transformers==5.12.1
+safetensors==0.8.0
+fastapi==0.139.0
+uvicorn==0.49.0
+httpx==0.28.1
+soundfile==0.13.1
+wetext==0.1.7
+pypinyin==0.55.0

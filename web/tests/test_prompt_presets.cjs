@@ -1,0 +1,52 @@
+// Test the preset controls without a DOM, microphone or network.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "../static/call.js"), "utf8");
+const fields = {};
+const $ = (id) => fields[id] ??= { value: "", focus() {}, addEventListener() {} };
+const options = ["default", "delegate", "para", "gui", "custom"].map(value => ({value}));
+const picker = $("promptPreset");
+picker.options = options;
+const execute = {};
+const mode = $("delegationMode");
+mode.querySelector = () => execute;
+mode.value = "preview";
+const box = $("systemPrompt");
+const S = { promptSupported: true, delegation: true, defaultPrompt: {text: "default text"} };
+const ctx = vm.createContext({ $, S, refreshBackground() {} });
+vm.runInContext(source.slice(source.indexOf("let promptPresets ="), source.indexOf("function buttons()")), ctx);
+const presets = {delegate: S.defaultPrompt.text, para: "dialect", gui: "command"};
+ctx.initPromptChoices(presets);
+assert.equal(picker.value, "delegate");
+assert(options[0].hidden);
+assert(!options[2].hidden && !options[3].hidden);
+function select(name) {
+    picker.value = name;
+    picker.onchange();
+}
+box.value = "custom draft";
+ctx.syncPreset();
+select("para");
+assert.equal(box.value, "dialect");
+mode.value = "execute";
+select("gui");
+assert.equal(box.value, "command");
+assert.equal(mode.value, "preview");
+assert(execute.disabled);
+select("custom");
+assert.equal(box.value, "custom draft");
+assert.equal(mode.value, "preview");
+assert(!execute.disabled);
+ctx.initPromptChoices(presets);
+assert.equal(box.value, "custom draft");
+S.defaultPrompt.text = "operator override";
+ctx.initPromptChoices(presets);
+ctx.usePromptDefault();
+assert.equal(picker.value, "default");
+assert.equal(box.value, "operator override");
+ctx.initPromptChoices({});
+assert(options[1].hidden && options[2].hidden && options[3].hidden);
+console.log("PROMPT_PRESETS_PASS");

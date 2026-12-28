@@ -1,0 +1,21 @@
+# CPython 3.12, Linux x86_64. Install with scripts/setup_clean.sh.
+-r serving.txt
+flashinfer-python==0.7.1 --hash=sha256:69302ed6e91314a85a4392324becc194594a782ba181646d25d5c305e1b7e8c4
+httpcore2==2.18.2 --hash=sha256:cd1679a427a9ae15145b8c5489d38f1a2e3eaf800c6172ad5047c4eb0fececf9
+httpx2==2.18.2 --hash=sha256:fd5a5442460e9ee9ca8c20cb8a804353a6405b53ede0deb63eecc530e357acc9
+huggingface-hub==2.8.0 --hash=sha256:e70940e7dda7b2c49d5bfe521d380501322ba9b96c33745318ffd902793c5ad6
+json-repair==0.61.1 --hash=sha256:7ab26583e4c73418b8b60cc61202f64f119984a9b5fed61087e84158fa29e7d0
+msgpack==1.2.4 --hash=sha256:c4d5bbdbea8f5669b3a734d6c226772804fb120848f99cbe63a0ddee63b049c9
+nccl-extensions==0.3.0 --hash=sha256:b1b11e145b96726987a0c39fc3ebad81b969881412063df126503acf9516c87a
+nvidia-cudnn-cu13==9.24.0.43 --hash=sha256:71f181cd810e90f9b6023b01186fe82d13d65f0ec098581ee201d39fad769e4b
+nvidia-nccl-cu13==2.30.7 --hash=sha256:cefa7fdb9710efd0f39c5f1be1d61ff6fc9a996c451265bd7fbdcf9455ed4b50
+qwen-vl-utils==0.0.14 --hash=sha256:5e28657bfd031e56bd447c5901b58ddfc3835285ed100f4c56580e0ade054e96
+sglang-kernel==0.4.9 --hash=sha256:bc3ff04f576484ff52b68ea58423b2da5943f6bcb036a6eb395e049268c8e51c
+sglang-omni==0.2.0 --hash=sha256:cdb47de0b9d8d7c80361f16f0d4dad639adf7c7e3fa09de7fa96ca8e08e1b85f
+sglang==0.5.22 --hash=sha256:3505e3744366201296f94d244b3e7d3b0bb91b69726dc15e994070adb338ea2f
+tokenizers==0.23.3 --hash=sha256:376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87
+torch==2.14.1 --hash=sha256:23011fe29a99b591eabb3a31a25080c62e2c2f0690a3c798744e5489dae50451
+torchvision==0.29.1 --hash=sha256:6c717bd68dddaebbd9525377a17a84e38a291a33a218f59fdb76e8bb41e61c99
+transformers==5.19.0 --hash=sha256:afcd2dd5f603ed28c1e1fcb00a338ccbb4ef5f878ed289635df8b58187afb518
+triton==3.8.0 --hash=sha256:e91ffa46d095b252248297292dd22bcbacd53a125a0c2eefbbbf74925a320bc3
+truststore==0.10.5 --hash=sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c
