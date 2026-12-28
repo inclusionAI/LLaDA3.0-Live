@@ -1,0 +1,470 @@
+sglang/tests/test_worker_race.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-61
+sglang/scripts/verify_release.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-97
+examples/agent_venus/macos.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-231
+hf/llada_live_thinker/experts_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-246
+sglang/src/duplex_live/duplex_protocol.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-239
+sglang/src/talker/infer_reindex.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-1055
+sglang/tests/router_cases.json
+  s_e193c588b3a1c2::t_c2754316938ff9 1-1446
+hf/llada_live_thinker/modeling_llada_live_cuda.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-384
+hf/serve_web.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-372
+sglang/config/local.env.example
+  s_e193c588b3a1c2::t_c2754316938ff9 1-44
+sglang/benchmarks/verify_selfspec_sessions.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-136
+sglang/tests/test_bundled_router.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-33
+sglang/tests/test_talker_instruct.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-32
+sglang/third_party/sglang/examples/llada_live/serve_clover.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-56
+sglang/tests/test_tasks.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-100
+sglang/tests/test_compact_feedback.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-65
+sglang/tests/test_duplex_protocol.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-95
+hf/llada_live_thinker/duplex_protocol.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-239
+sglang/tests/test_responses_failover.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-204
+sglang/src/talker/external_rope_runtime.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-47
+web/tests/test_prompt_presets.cjs
+  s_e193c588b3a1c2::t_c2754316938ff9 1-52
+sglang/tests/test_event_wakeup.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-51
+sglang/tests/test_speech_decode.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-87
+hf/tests/test_replay.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-50
+sglang/src/duplex_live/left8_graphs.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-105
+sglang/requirements/cu13/common.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-54
+sglang/src/duplex_live/delegation.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-93
+sglang/src/duplex_live/mtp_runtime.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-294
+examples/agent_venus/button.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-85
+sglang/src/duplex_live/backend_result.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-136
+hf/llada_live_tts/instruct.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-47
+sglang/benchmarks/verify_kv_pool.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-62
+sglang/tests/test_worker_key.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-36
+sglang/scripts/start_selfspec_engine.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-42
+examples/agent_venus/desktop.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-305
+hf/tests/test_generation.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-207
+sglang/src/duplex_live/delegation_result.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-160
+examples/agent_venus/serve.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-42
+sglang/tests/test_input_catchup.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-84
+web/index.html
+  s_e193c588b3a1c2::t_c2754316938ff9 1-573
+sglang/CONTRIBUTING.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-22
+hf/llada_live_thinker/LEGAL.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-4
+hf/llada_live_tts/graphs.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-336
+examples/agent_venus/test_desktop.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-252
+sglang/src/duplex_live/responses_backend.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-377
+sglang/src/duplex_live/speech_decode.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-62
+sglang/tests/test_mtp_batch.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-187
+sglang/scripts/setup_native.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-25
+sglang/src/duplex_live/mtp_sglang.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-185
+web/audio_input.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-200
+examples/agent_venus/desktop_prompt.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-3
+sglang/src/duplex_live/streaming/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1
+examples/agent_venus/bridge.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-53
+sglang/src/talker/mtp_streaming/graphs.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-336
+sglang/src/duplex_live/response_stream.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-110
+sglang/src/duplex_live/tasks.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-522
+sglang/third_party/sglang/python/sglang/srt/layers/llada_live_audio.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-247
+sglang/benchmarks/verify_mtp_sglang.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-108
+sglang/tests/test_recording_history.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-127
+sglang/LICENSE
+  s_e193c588b3a1c2::t_c2754316938ff9 1-202
+examples/agent_venus/live_audio.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-195
+sglang/tests/test_system_prompt.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-173
+hf/llada_live_thinker/topk_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-156
+web/static/i18n.js
+  s_e193c588b3a1c2::t_c2754316938ff9 1-398
+sglang/src/duplex_live/streaming/audio_config.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-58
+hf/tests/test_streaming_sampling.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-158
+sglang/requirements/mtp-torch.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-10
+sglang/tests/test_clover_sampling.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-125
+hf/tests/conftest.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-6
+sglang/scripts/setup_clean.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-46
+hf/tests/test_standalone.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-57
+sglang/src/duplex_live/router/qwen_id_router.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-48
+hf/llada_live_tts/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-5
+sglang/scripts/start_selfspec_harness.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-5
+sglang/scripts/verify_selfspec_protocol.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-13
+hf/llada_live_tts/text_normalization.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-158
+sglang/src/duplex_live/clover_sampling.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-155
+.gitignore
+  s_e193c588b3a1c2::t_c2754316938ff9 1-18
+sglang/benchmarks/verify_left8_graphs.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-66
+sglang/config/selfspec.env.example
+  s_e193c588b3a1c2::t_c2754316938ff9 1-4
+hf/tests/test_release.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-45
+sglang/config/protocol.json
+  s_e193c588b3a1c2::t_c2754316938ff9 1-99
+web/tests/test_language.cjs
+  s_e193c588b3a1c2::t_c2754316938ff9 1-58
+examples/agent_venus/requirements.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-5
+hf/llada_live_thinker/duplex_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-244
+hf/hf_duplex.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-212
+sglang/.gitignore
+  s_e193c588b3a1c2::t_c2754316938ff9 1-41
+hf/run_duplex.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-102
+hf/scripts/verify_release.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-114
+sglang/tests/test_delegation_playback.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-178
+sglang/config/responses_backend.example.json
+  s_e193c588b3a1c2::t_c2754316938ff9 1-22
+sglang/src/duplex_live/recordings.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-102
+sglang/requirements/cu13/mtp-sglang.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-7
+sglang/third_party/sglang/python/sglang/srt/speculative/clover_config.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-120
+hf/AUDIO_LICENSE
+  s_e193c588b3a1c2::t_c2754316938ff9 1-201
+scripts/verify_release.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-98
+sglang/src/duplex_live/no_links.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-52
+sglang/third_party/sglang/python/sglang/srt/multimodal/processors/llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-137
+sglang/src/duplex_live/speech_text.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-163
+sglang/tests/test_backend_public_answer.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-69
+sglang/tests/test_speech_text.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-78
+sglang/requirements/native.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-28
+sglang/tests/test_session_cancel.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-57
+sglang/docs/cookbook/llada_live.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-453
+web/static/call.js
+  s_e193c588b3a1c2::t_c2754316938ff9 1-2124
+sglang/third_party/sglang/python/sglang/srt/speculative/clover_worker.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-334
+hf/benchmarks/verify_selfspec_hf.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-231
+hf/llada_live_tts/__main__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-100
+sglang/src/duplex_live/mtp_speech.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-345
+hf/llada_live_thinker/configuration_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-41
+examples/agent_venus/contract.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-59
+sglang/src/talker/mtp_streaming/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1
+hf/.gitignore
+  s_e193c588b3a1c2::t_c2754316938ff9 1-19
+hf/llada_live_thinker/processing_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-373
+sglang/src/duplex_live/left_context_encoder.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-63
+sglang/tests/test_qwen_token_stream.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-56
+sglang/src/duplex_live/speech_server.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-125
+sglang/src/duplex_live/llada_live_stream.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-222
+sglang/third_party/sglang/python/sglang/srt/layers/attention/clover_mla_backend.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-89
+hf/tests/test_talker.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-177
+hf/tests/test_cuda_layout.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-87
+docs/cookbook/README.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-43
+sglang/src/duplex_live/server.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-902
+hf/tests/test_duplex_protocol.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-95
+sglang/third_party/sglang/python/sglang/srt/speculative/clover_graph.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-158
+README.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-161
+sglang/src/duplex_live/system_prompt.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-35
+sglang/third_party/sglang/python/sglang/kernels/ops/attention/llada_hybrid_bidir_kda.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-217
+sglang/scripts/patches/sglang-llada_live.patch
+  s_e193c588b3a1c2::t_c2754316938ff9 1-237
+hf/README.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-37
+sglang/third_party/sglang/python/sglang/srt/layers/attention/linear/clover_kda_backend.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-48
+hf/llada_live_thinker/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-7
+hf/tests/test_thinker.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-197
+sglang/src/duplex_live/mapped_tts.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-55
+web/tests/test_recording_policy.cjs
+  s_e193c588b3a1c2::t_c2754316938ff9 1-81
+hf/LICENSE
+  s_e193c588b3a1c2::t_c2754316938ff9 1-202
+sglang/scripts/start_responses_backend.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-34
+examples/agent_venus/run.command
+  s_e193c588b3a1c2::t_c2754316938ff9 1-15
+sglang/third_party/sglang/python/sglang/kernels/ops/attention/clover_kda.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-47
+hf/benchmarks/verify_socket.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-55
+web/tests/test_playback.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-62
+hf/llada_live_thinker/system_prompt.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-35
+sglang/benchmarks/verify_selfspec_sglang.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-227
+sglang/src/talker/mtp_streaming/checkpoint.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-254
+hf/llada_live_thinker/preview_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-532
+sglang/src/duplex_live/talker_instruct.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-47
+sglang/third_party/sglang/LICENSE
+  s_e193c588b3a1c2::t_c2754316938ff9 1-201
+web/static/call.css
+  s_e193c588b3a1c2::t_c2754316938ff9 1-1287
+sglang/scripts/start_speech_pool.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-24
+sglang/third_party/sglang/python/sglang/srt/configs/llada_live_contract.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-129
+hf/llada_live_thinker/gates_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-111
+sglang/scripts/patches/sglang-clover.patch
+  s_e193c588b3a1c2::t_c2754316938ff9 1-238
+sglang/scripts/wait_ready.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-50
+sglang/requirements/selfspec-native.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-11
+sglang/src/duplex_live/router/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1
+sglang/src/duplex_live/selfspec_frontend.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-532
+web/tests/test_playback.cjs
+  s_e193c588b3a1c2::t_c2754316938ff9 1-47
+sglang/src/duplex_live/llada_live_frontend.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-666
+web/tests/test_silence_settings.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-225
+hf/tests/test_talker_rope.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-43
+sglang/README.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-38
+sglang/third_party/sglang/python/sglang/srt/configs/llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-50
+hf/llada_live_tts/runtime.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-255
+sglang/scripts/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1
+sglang/src/talker/text_normalization.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-158
+LICENSE
+  s_e193c588b3a1c2::t_c2754316938ff9 1-202
+hf/llada_live_thinker/LICENSE-APACHE-2.0
+  s_e193c588b3a1c2::t_c2754316938ff9 1-202
+sglang/third_party/sglang/python/sglang/srt/models/llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-253
+sglang/src/talker/mtp_streaming/torch_runtime.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-39
+web/static/audio-worklet.js
+  s_e193c588b3a1c2::t_c2754316938ff9 1-67
+sglang/scripts/infer_mtp.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-103
+examples/agent_venus/README.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-85
+sglang/tests/test_delegation.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-207
+sglang/src/duplex_live/qwen_token_stream.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-136
+hf/docs/cookbook/llada_live_hf.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-268
+sglang/benchmarks/benchmark_mtp.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-196
+sglang/tests/test_speech_cleanup.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-62
+hf/llada_live_tts/modeling_talker.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-864
+sglang/src/duplex_live/processing_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-373
+sglang/src/duplex_live/worker.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-145
+sglang/src/duplex_live/router/qwen_chunk_router.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-202
+web/tests/test_audio_worklet.cjs
+  s_e193c588b3a1c2::t_c2754316938ff9 1-20
+sglang/scripts/prepare_sglang.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-123
+sglang/scripts/start_llada_live.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-70
+sglang/tests/test_mtp_input.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-173
+web/playback.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-48
+sglang/src/duplex_live/speech_pool.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-189
+sglang/tests/test_worker_parallel.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-92
+sglang/requirements/cu13/native.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-21
+hf/tests/test_duplex.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-204
+sglang/benchmarks/verify_llada_live_cnn_window.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-118
+sglang/requirements/cu13/serving.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-90
+sglang/src/duplex_live/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1
+sglang/tests/test_mtp_graphs.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-123
+scripts/sync_shared.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-71
+sglang/src/talker/mtp_streaming/talker_runtime.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-386
+sglang/third_party/sglang/python/sglang/srt/speculative/clover_info.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-38
+web/__init__.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-15
+sglang/requirements/cu13/engine.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-13
+sglang/src/duplex_live/llada_live_model.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-39
+hf/llada_live_thinker/causal_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-768
+sglang/scripts/start_web.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-10
+sglang/scripts/test.sh
+  s_e193c588b3a1c2::t_c2754316938ff9 1-23
+sglang/tests/test_sglang_source.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-128
+sglang/tests/test_release.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-48
+hf/llada_live_thinker/modeling_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-830
+sglang/benchmarks/verify_calls.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-301
+CONTRIBUTING.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-46
+hf/requirements-tts.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-7
+sglang/scripts/prepare_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-60
+LEGAL.md
+  s_e193c588b3a1c2::t_c2754316938ff9 1-7
+sglang/tests/test_checkpoint_layouts.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-111
+sglang/src/duplex_live/raw_wave_context_encoder.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-183
+sglang/src/duplex_live/streaming/audio_encoder.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-345
+sglang/src/duplex_live/web_gateway.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-618
+sglang/src/duplex_live/thinker_api.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-12
+sglang/tests/test_web_access.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-140
+hf/benchmarks/benchmark_duplex.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-171
+hf/tests/test_web.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-90
+hf/requirements-hf.txt
+  s_e193c588b3a1c2::t_c2754316938ff9 1-10
+hf/llada_live_thinker/decoding_llada_live.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-391
+sglang/src/duplex_live/mtp_batch.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-223
+sglang/third_party/sglang/python/sglang/srt/layers/moe/clover.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-41
+sglang/benchmarks/verify_web.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-328
+hf/llada_live_tts/checkpoint.py
+  s_e193c588b3a1c2::t_c2754316938ff9 1-254
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "d35ca8a56d6e4597c42310c0a22b4c554ec22f29",
+  "prompts": {},
+  "sessions": {
+    "s_e193c588b3a1c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bc0c-0b61-79d2-8b02-fd597e785f65",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "weilingxiao <weilingxiao@U-GXQK9LL6-0607.local>"
+    }
+  },
+  "trace_turns": {
+    "t_c2754316938ff9": 9
+  }
+}
