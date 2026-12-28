@@ -1,0 +1,237 @@
+--- a/python/sglang/srt/configs/__init__.py
++++ b/python/sglang/srt/configs/__init__.py
+@@ -1,5 +1,6 @@
+ from sglang.srt.configs.afmoe import AfmoeConfig
+ from sglang.srt.configs.bailing_hybrid import BailingHybridConfig
++from sglang.srt.configs.llada_live import LLaDA3LiveConfig
+ from sglang.srt.configs.chatglm import ChatGLMConfig
+ from sglang.srt.configs.cohere2_moe import Cohere2MoeConfig
+ from sglang.srt.configs.cosmos3 import (
+--- a/python/sglang/srt/configs/model_config.py
++++ b/python/sglang/srt/configs/model_config.py
+@@ -1208,7 +1208,9 @@
+             self.qk_rope_head_dim = self.hf_text_config.qk_rope_head_dim
+             self.v_head_dim = self.hf_config.v_head_dim
+             self._init_mla_scaling(self.hf_config.rope_scaling)
+-        elif "BailingMoeV3ForCausalLM" in self.hf_config.architectures:
++        elif any(arch in self.hf_config.architectures for arch in (
++            "BailingMoeV3ForCausalLM", "LLaDA3LiveForConditionalGeneration"
++        )):
+             self.head_dim = 128
+             self.attention_arch = AttentionArch.MLA
+             self.kv_lora_rank = self.hf_config.kv_lora_rank
+@@ -2101,6 +2103,7 @@
+
+
+ multimodal_model_archs = [
++    "LLaDA3LiveForConditionalGeneration",
+     "CLIPModel",
+     "Cohere2VisionForConditionalGeneration",
+     "Cosmos3EdgeForConditionalGeneration",
+--- a/python/sglang/srt/utils/hf_transformers/common.py
++++ b/python/sglang/srt/utils/hf_transformers/common.py
+@@ -24,6 +24,7 @@
+ from sglang.srt.configs import (
+     AfmoeConfig,
+     BailingHybridConfig,
++    LLaDA3LiveConfig,
+     ChatGLMConfig,
+     Cosmos3Config,
+     Cosmos3EdgeConfig,
+@@ -111,6 +112,7 @@
+     for cls in [
+         AfmoeConfig,
+         BailingHybridConfig,
++        LLaDA3LiveConfig,
+         ChatGLMConfig,
+         DbrxConfig,
+         ExaoneConfig,
+--- a/python/sglang/srt/utils/hf_transformers/processor.py
++++ b/python/sglang/srt/utils/hf_transformers/processor.py
+@@ -276,7 +276,9 @@
+             kwargs["size"] = {"shortest_edge": 3136, "longest_edge": 1003520}
+
+     try:
+-        if "InternVL3_5" in tokenizer_name:
++        # LLaDA-Live receives token IDs and projected audio from the duplex adapter.
++        # Keep SGLang's tokenizer normalization and stop-token setup.
++        if config.model_type == "llada3_live" or "InternVL3_5" in tokenizer_name:
+             processor = AutoTokenizer.from_pretrained(
+                 tokenizer_name,
+                 *args,
+--- a/python/sglang/srt/arg_groups/overrides.py
++++ b/python/sglang/srt/arg_groups/overrides.py
+@@ -445,6 +445,7 @@
+         "KimiK3ForConditionalGeneration",
+         "BailingMoeV2_5ForCausalLM",
+         "BailingMoeV3ForCausalLM",
++        "LLaDA3LiveForConditionalGeneration",
+         "Qwen3NextForCausalLM",
+         "Qwen3_5MoeForConditionalGeneration",
+         "InternS2PreviewForConditionalGeneration",
+@@ -486,6 +487,7 @@
+         "MiniCPMV4_6ForConditionalGeneration",
+         "BailingMoeV2_5ForCausalLM",
+         "BailingMoeV3ForCausalLM",
++        "LLaDA3LiveForConditionalGeneration",
+         "FalconH1ForCausalLM",
+         "GraniteMoeHybridForCausalLM",
+         "Glm5NextForConditionalGeneration",
+--- a/python/sglang/srt/models/bailing_moe_v3.py
++++ b/python/sglang/srt/models/bailing_moe_v3.py
+@@ -3,6 +3,7 @@
+
+ import copy
+ import logging
++from types import SimpleNamespace
+ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple, Union
+
+ import torch
+@@ -18,6 +19,7 @@
+     is_fp8_fnuz,
+ )
+ from sglang.srt.configs import KimiLinearConfig
++from sglang.srt.configs.llada_live_contract import RIGHT_CONV_SUFFIXES
+ from sglang.srt.distributed import (
+     get_pp_group,
+     moe_expert_parallel_all_reduce,
+@@ -381,6 +383,9 @@
+         if params_dtype is None:
+             params_dtype = torch.get_default_dtype()
+         self.params_dtype = params_dtype
++        self.clover_stable_router = bool(
++            getattr(config, "clover_config", None)
++        )
+         self.weight = nn.Parameter(
+             torch.empty(
+                 (config.num_experts, config.hidden_size),
+@@ -398,9 +403,17 @@
+     def forward(self, hidden_states):
+         if (
+             hidden_states.is_cuda
+-            and 0 < hidden_states.shape[0] <= ROUTER_GATE_MATVEC_MAX_M
++            and hidden_states.shape[0] > 0
++            and (
++                self.clover_stable_router
++                or hidden_states.shape[0] <= ROUTER_GATE_MATVEC_MAX_M
++            )
+             and self.weight.dtype in (torch.float32, torch.bfloat16)
+         ):
++            # Clover compares T=1 decode with block verify. Keep the same
++            # per-row FP32 reduction and output at every M; a BF16 GEMM
++            # followed by an FP32 cast loses router-logit bits and changes
++            # routing weights. This correctness path also covers prefill.
+             # Decode-sized M: one fp32-accumulating triton matvec for either
+             # gate dtype. Cold-cache (rotating weights) it beats the library
+             # path up to M=8 — by ~2.6-3x at the bs=1 verify shape (M=4) —
+@@ -801,6 +814,29 @@
+             shard_on_attn_tp=True,
+             v_head_dim=config.v_head_dim,
+         )
++        if getattr(config, "clover_config", None):
++            if self.shard_tp_size != 1 or quant_config is not None:
++                raise ValueError(
++                    "LLaDA-Live Clover bring-up requires TP1 unquantized weights"
++                )
++            channels = config.num_attention_heads * config.head_dim
++            width = config.short_conv_kernel_size - 1
++            self.qkv_conv1d_right = MergedColumnParallelLinear(
++                input_size=width,
++                output_sizes=[channels, channels, channels],
++                bias=False,
++                params_dtype=torch.float32,
++                prefix=f"{prefix}.qkv_conv1d_right",
++                tp_rank=self.shard_tp_rank,
++                tp_size=self.shard_tp_size,
++            )
++            self.qkv_conv1d_right.weight.data = (
++                self.qkv_conv1d_right.weight.data.unsqueeze(1)
++            )
++            # A plain namespace avoids registering a parent module on its child.
++            self.attn.clover_params = SimpleNamespace(
++                qkv_conv1d_right=self.qkv_conv1d_right,
++            )
+
+
+ class BailingMoEAttention(nn.Module):
+@@ -1340,7 +1376,10 @@
+                     use_attn_tp_group=get_parallel().enable_dp_lm_head,
+                 )
+             )
+-            self.logits_processor = LogitsProcessor(config)
++            self.logits_processor = LogitsProcessor(
++                config,
++                return_full_logits=bool(getattr(config, "clover_config", None)),
++            )
+         else:
+             self.lm_head = PPMissingLayer()
+
+@@ -1692,7 +1731,7 @@
+             aux_hidden_states = None
+             if self.capture_aux_hidden_states and isinstance(hidden_states, tuple):
+                 hidden_states, aux_hidden_states = hidden_states
+-            return self.logits_processor(
++            output = self.logits_processor(
+                 input_ids,
+                 # keep hidden_states in bf16 so the lm_head matmul runs in bf16
+                 # (logits are cast to fp32 inside the logits processor)
+@@ -1701,6 +1740,13 @@
+                 forward_batch,
+                 aux_hidden_states=aux_hidden_states,
+             )
++            clover = getattr(self.config, "clover_config", None)
++            if clover:
++                for scores in (output.next_token_logits, output.full_logits):
++                    if scores is not None:
++                        scores[..., self.config.mask_token_id] = -torch.inf
++                        scores[..., clover["valid_vocab_size"] :] = -torch.inf
++            return output
+         else:
+             return hidden_states
+
+@@ -1759,6 +1805,9 @@
+             (".qkv_conv1d", ".q_conv1d", 0),
+             (".qkv_conv1d", ".k_conv1d", 1),
+             (".qkv_conv1d", ".v_conv1d", 2),
++            (".qkv_conv1d_right", ".q_conv1d_right", 0),
++            (".qkv_conv1d_right", ".k_conv1d_right", 1),
++            (".qkv_conv1d_right", ".v_conv1d_right", 2),
+         ]
+         expert_params_mapping = FusedMoE.make_expert_params_mapping(
+             ckpt_gate_proj_name="gate_proj",
+@@ -1774,6 +1823,7 @@
+         params_dict = dict(self.named_parameters())
+         loaded_params: Set[str] = set()
+         weight_names = []
++        clover_loaded = set()
+         fuse_qkv_a_proj = hasattr(self.config, "q_lora_rank") and (
+             self.config.q_lora_rank is not None
+         )
+@@ -1783,6 +1833,8 @@
+             log_info_on_rank0(logger, "Shared experts fusion optimization enabled.")
+
+         for name, loaded_weight in weights:
++            if "_conv1d_right.weight" in name:
++                clover_loaded.add(name)
+             if name.startswith("model.mtp"):
+                 continue
+             layer_idx = None
+@@ -1956,6 +2008,18 @@
+                         )
+                         weight_loader(param, loaded_weight)
+             loaded_params.add(name)
++        if getattr(self.config, "clover_config", None) and not is_nextn:
++            expected = {
++                f"model.layers.{i}.attention.{suffix}"
++                for i in range(self.config.num_hidden_layers)
++                if is_linear_layer(i, self.model.layer_group_size)
++                for suffix in RIGHT_CONV_SUFFIXES
++            }
++            if clover_loaded != expected:
++                raise ValueError(
++                    f"Clover tensor load mismatch: missing={sorted(expected - clover_loaded)}, extra={sorted(clover_loaded - expected)}"
++                )
++            self.clover_loaded_tensor_count = len(clover_loaded)
+         self.post_load_weights(is_nextn=is_nextn, weight_names=weight_names)
+
+         return loaded_params

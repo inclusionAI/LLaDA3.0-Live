@@ -1,0 +1,5 @@
+aiohttp>=3.12,<4
+sounddevice>=0.5,<1
+pyobjc-framework-Quartz>=10,<13
+Pillow>=10,<13
+jsonschema>=4.21,<5

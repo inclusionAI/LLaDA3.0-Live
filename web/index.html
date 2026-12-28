@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1,viewport-fit=cover"
+        />
+        <meta name="theme-color" content="#0d1319" />
+        <title>Duplex · 语音通话</title>
+        <link rel="stylesheet" href="./static/call.css?v=6" />
+        <script type="module" src="./static/call.js?v=17"></script>
+    </head>
+    <body>
+        <svg class="icon-library" aria-hidden="true">
+            <defs>
+                <symbol id="i-phone" viewBox="0 0 24 24">
+                    <path
+                        d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2-2-5Z"
+                    />
+                </symbol>
+                <symbol id="i-mic" viewBox="0 0 24 24">
+                    <rect x="9" y="2" width="6" height="13" rx="3" />
+                    <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+                </symbol>
+                <symbol id="i-cut" viewBox="0 0 24 24">
+                    <path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4M3 3l18 18" />
+                </symbol>
+                <symbol id="i-settings" viewBox="0 0 24 24">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                    <circle cx="9" cy="6" r="2" />
+                    <circle cx="16" cy="12" r="2" />
+                    <circle cx="8" cy="18" r="2" />
+                </symbol>
+                <symbol id="i-panel" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="3" />
+                    <path d="M14 4v16M6 8h5M6 12h5" />
+                </symbol>
+                <symbol id="i-volume" viewBox="0 0 24 24">
+                    <path
+                        d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"
+                    />
+                </symbol>
+                <symbol id="i-close" viewBox="0 0 24 24">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                </symbol>
+            </defs>
+        </svg>
+        <div class="call-shell">
+            <header>
+                <a class="brand" href="./">duplex<span>语音通话</span></a>
+                <div class="header-right">
+                    <select
+                        id="language"
+                        aria-label="界面语言"
+                        title="界面语言"
+                    >
+                        <option value="auto">跟随浏览器</option>
+                        <option value="zh" lang="zh">中文</option>
+                        <option value="en" lang="en">English</option>
+                    </select>
+                    <span id="service" class="service-pill">检查服务中</span
+                    ><button
+                        id="openDetails"
+                        class="icon-button"
+                        title="文字与后台任务"
+                        aria-label="文字与后台任务"
+                    >
+                        <svg><use href="#i-panel" /></svg
+                        ><span
+                            id="taskBadge"
+                            class="notification-dot"
+                            hidden
+                        ></span></button
+                    ><button
+                        id="openSettings"
+                        class="icon-button"
+                        title="通话设置"
+                        aria-label="通话设置"
+                    >
+                        <svg><use href="#i-settings" /></svg>
+                    </button>
+                </div>
+            </header>
+            <div class="workspace">
+                <aside id="settingsPane" class="control-rail settings">
+                    <div class="rail-heading">
+                        <span class="eyebrow">AUDIO INPUT</span>
+                        <h2>收音与回声</h2>
+                        <p>通话中保持双向音频连续传输。</p>
+                    </div>
+                    <label for="input">音频来源</label
+                    ><select id="input">
+                        <option value="mic">麦克风</option>
+                        <option value="sample">本地示例音频</option>
+                        <option value="file">上传音频</option></select
+                    ><label id="fileLabel" class="file-input" hidden
+                        >选择音频文件<input
+                            id="file"
+                            type="file"
+                            accept="audio/*" /></label
+                    ><label for="microphone">麦克风设备</label
+                    ><select id="microphone">
+                        <option value="">系统默认麦克风</option>
+                    </select>
+                    <details class="advanced">
+                        <summary>回声消除与自检</summary>
+                        <label for="enhance">浏览器音频增强</label
+                        ><select id="enhance">
+                            <option value="on">
+                                开启 · 回声消除 / 降噪 / 自动增益
+                            </option>
+                            <option value="off">关闭 · 原始收音对照</option>
+                        </select>
+                        <div class="actual-audio">
+                            <span>AEC 回声消除</span
+                            ><b id="actualAEC">等待麦克风</b
+                            ><span>降噪 / 自动增益</span
+                            ><b id="actualProcessing">—</b
+                            ><span>设备 / 通话采样率</span
+                            ><b id="actualRates">—</b>
+                        </div>
+                        <button
+                            id="echoTest"
+                            class="secondary-button"
+                            type="button"
+                        >
+                            外放回声自检 · 约 12 秒
+                        </button>
+                        <p id="echoReadout" class="hint">
+                            接通前测试。请使用外放并保持安静，将分别比较增强关闭、开启后的实际收音。
+                        </p>
+                        <audio id="echoPreview" controls hidden></audio>
+                    </details>
+                    <details class="advanced">
+                        <summary>静音与降噪</summary>
+                        <label for="silenceGate">低电平底噪处理</label
+                        ><select id="silenceGate">
+                            <option value="on">静音归零</option>
+                            <option value="off">
+                                保留原始底噪 · 对照
+                            </option></select
+                        ><label for="silenceMode">静音阈值模式</label
+                        ><select id="silenceMode">
+                            <option value="auto">自动 · 跟随环境底噪</option>
+                            <option value="manual">手动 · 固定阈值</option>
+                        </select>
+                        <div id="autoFloorControl">
+                            <label for="autoFloor"
+                                >自动阈值下限
+                                <output id="autoFloorValue"
+                                    >-30 dBFS</output
+                                ></label
+                            ><input
+                                id="autoFloor"
+                                type="range"
+                                min="-72"
+                                max="-6"
+                                step="1"
+                                value="-30"
+                            />
+                            <p class="hint">
+                                可调范围 -72 至 -6 dBFS，默认
+                                -30。背景人声触发时向右调高；数值越接近
+                                0，过滤越强。
+                            </p>
+                        </div>
+                        <label for="silenceThreshold"
+                            >静音阈值
+                            <output
+                                id="silenceThresholdValue"
+                                for="silenceThreshold"
+                                >-60 dBFS</output
+                            ></label
+                        ><input
+                            id="silenceThreshold"
+                            type="range"
+                            min="-72"
+                            max="-6"
+                            step="1"
+                            value="-60"
+                        />
+                        <div id="manualScale" class="threshold-scale">
+                            <span>更低 · 保留轻声</span
+                            ><span>更高 · 过滤底噪</span>
+                        </div>
+                        <p
+                            id="noiseReadout"
+                            class="noise-readout"
+                            role="status"
+                        >
+                            接通后显示实际输入电平和归零结果。
+                        </p>
+                        <button
+                            id="resetSilenceThreshold"
+                            class="threshold-reset"
+                            type="button"
+                        >
+                            恢复自动模式
+                        </button>
+                        <p class="hint">
+                            自动模式持续估计底噪，约 2 秒后开始调整；默认 -30 至
+                            -28 dBFS，调高下限时自动上限一起上移，最高 -6
+                            dBFS。调高下限立即生效，无需等底噪估计。嘈杂人声可先试
+                            -24 / -20
+                            dBFS；请看输入电平与归零状态，若正常说话也被归零则调低。静音块仍持续发送。
+                        </p>
+                    </details>
+                </aside>
+                <div class="call-main">
+                    <main class="call-stage">
+                        <div class="call-identity">
+                            <p class="eyebrow">DUPLEX VOICE</p>
+                            <p id="peerName">实时语音助手</p>
+                            <div class="call-time">
+                                <span id="liveDot" class="dot"></span
+                                ><span id="clock">00:00</span>
+                            </div>
+                        </div>
+                        <div
+                            id="notice"
+                            class="notice"
+                            role="status"
+                            hidden
+                        ></div>
+                        <div class="voice-center">
+                            <div
+                                id="voiceOrb"
+                                class="voice-orb"
+                                data-mode="idle"
+                            >
+                                <div class="orb-halo"></div>
+                                <div class="orb-ring"></div>
+                                <div class="orb-core">
+                                    <canvas
+                                        id="mainWave"
+                                        aria-hidden="true"
+                                    ></canvas>
+                                    <div class="orb-mark" aria-hidden="true">
+                                        <b></b><b></b><b></b><b></b><b></b>
+                                    </div>
+                                </div>
+                            </div>
+                            <h1 id="stateLabel" aria-live="polite">
+                                准备好就开始
+                            </h1>
+                            <p id="callHint">接通后，直接开口说话。</p>
+                        </div>
+                        <div class="audio-presence">
+                            <div class="audio-lane">
+                                <div>
+                                    <span
+                                        id="micIndicator"
+                                        class="signal-dot"
+                                    ></span
+                                    ><span>你的声音</span
+                                    ><small id="micLabel">麦克风未开启</small>
+                                </div>
+                                <canvas
+                                    id="inputWave"
+                                    aria-label="麦克风输入波形"
+                                ></canvas>
+                            </div>
+                            <span class="lane-divider"></span>
+                            <div class="audio-lane">
+                                <div>
+                                    <span
+                                        id="speakerIndicator"
+                                        class="signal-dot"
+                                    ></span
+                                    ><span>对方发声</span
+                                    ><small id="playbackLabel">尚未接通</small>
+                                </div>
+                                <canvas
+                                    id="outputWave"
+                                    aria-label="实际播放音频波形"
+                                ></canvas>
+                            </div>
+                        </div>
+                        <section
+                            class="thinker-output"
+                            aria-label="Thinker 输出"
+                        >
+                            <div class="thinker-bar">
+                                <strong>Thinker 输出</strong>
+                                <div
+                                    class="thinker-modes"
+                                    role="group"
+                                    aria-label="显示方式"
+                                >
+                                    <button
+                                        id="thinkerReadable"
+                                        type="button"
+                                        aria-pressed="true"
+                                        aria-controls="thinkerText"
+                                    >
+                                        正文
+                                    </button>
+                                    <button
+                                        id="thinkerDetail"
+                                        type="button"
+                                        aria-pressed="false"
+                                        aria-controls="thinkerRaw"
+                                    >
+                                        原始分块
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                id="thinkerText"
+                                class="thinker-log"
+                                role="log"
+                                aria-label="模型回复和委派"
+                                tabindex="0"
+                                data-empty="通话中，模型的回复会在这里逐字显示。"
+                            ></div>
+                            <div
+                                id="thinkerRaw"
+                                class="thinker-log"
+                                aria-label="按时间排列的模型输出"
+                                tabindex="0"
+                                data-empty="等待第一个音频块…"
+                                hidden
+                            ></div>
+                        </section>
+                        <div id="caption" class="live-caption" hidden>
+                            <small>已生成文字 · 可能领先实际播放</small>
+                            <p id="captionText"></p>
+                        </div>
+                        <div class="background-status">
+                            <span class="background-dot"></span
+                            ><span id="backgroundSummary">后台 · 待连接</span>
+                        </div>
+                    </main>
+                    <section class="call-dock" aria-label="通话控制">
+                        <div class="call-actions">
+                            <button
+                                id="mute"
+                                class="call-control"
+                                disabled
+                                aria-label="静音麦克风"
+                            >
+                                <span class="control-icon"
+                                    ><svg><use href="#i-mic" /></svg></span
+                                ><span id="muteLabel">静音</span></button
+                            ><button
+                                id="start"
+                                class="call-control connect"
+                                disabled
+                            >
+                                <span class="control-icon"
+                                    ><svg><use href="#i-phone" /></svg></span
+                                ><span id="startLabel">开始通话</span></button
+                            ><button
+                                id="stop"
+                                class="call-control hangup"
+                                hidden
+                            >
+                                <span class="control-icon"
+                                    ><svg><use href="#i-phone" /></svg></span
+                                ><span>挂断</span></button
+                            ><button
+                                id="interrupt"
+                                class="call-control"
+                                disabled
+                            >
+                                <span class="control-icon"
+                                    ><svg><use href="#i-cut" /></svg></span
+                                ><span>打断发声</span></button
+                            ><button id="resume" class="call-control" hidden>
+                                <span class="control-icon">▶</span
+                                ><span>恢复播放</span>
+                            </button>
+                        </div>
+                        <div class="dock-options">
+                            <div class="volume">
+                                <svg><use href="#i-volume" /></svg
+                                ><input
+                                    id="volume"
+                                    type="range"
+                                    min="0"
+                                    max="100"
+                                    value="80"
+                                    aria-label="播放音量"
+                                /><output id="volumeLabel">80%</output>
+                            </div>
+                            <button
+                                id="toggleCaptions"
+                                class="caption-toggle"
+                                aria-pressed="false"
+                            >
+                                字幕
+                            </button>
+                        </div>
+                    </section>
+                    <section
+                        id="callRecordingPanel"
+                        hidden
+                        class="call-recording-panel"
+                    >
+                        <div class="recording-heading">
+                            <span class="eyebrow">CALL RECORDINGS</span>
+                            <h2>历史通话与完整录音</h2>
+                            <button
+                                id="refreshHistory"
+                                class="recording-retry"
+                                type="button"
+                            >
+                                刷新历史
+                            </button>
+                        </div>
+                        <p id="callHistoryStatus" class="hint">
+                            正在读取通话记录…
+                        </p>
+                        <p id="recordingStatus" class="hint">
+                            挂断后可回听或下载双方录音。
+                        </p>
+                        <div id="callRecordings"></div>
+                        <button
+                            id="moreHistory"
+                            class="recording-retry"
+                            type="button"
+                            hidden
+                        >
+                            加载更早通话
+                        </button>
+                    </section>
+                </div>
+                <aside class="session-rail settings">
+                    <div class="rail-heading">
+                        <span class="eyebrow">SESSION</span>
+                        <h2>模型与会话</h2>
+                    </div>
+                    <label for="promptPreset">系统提示词预设</label>
+                    <select id="promptPreset">
+                        <option value="default" selected>服务端默认</option>
+                        <option value="delegate" hidden>通用双工 + 委派</option>
+                        <option value="para" hidden>通用双工 + 方言</option>
+                        <option value="gui" hidden>GUI agent · 仅预览</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                    <p id="recordingPolicy" class="hint">通话录音已关闭</p>
+                    <details class="advanced" id="promptEditor">
+                        <summary>编辑系统提示词</summary>
+                        <label for="systemPrompt">前台系统提示词</label
+                        ><textarea
+                            id="systemPrompt"
+                            rows="7"
+                            placeholder="留空使用服务端默认提示词。"
+                        ></textarea>
+                        <p id="systemPromptHint" class="hint">
+                            仅对新通话生效，通话期间保持不变。
+                        </p>
+                        <div class="prompt-actions">
+                            <button id="useDefaultSystemPrompt" type="button">
+                                使用默认</button
+                            ><button id="editDefaultSystemPrompt" type="button">
+                                填入默认后编辑
+                            </button>
+                        </div>
+                        <details class="default-prompt">
+                            <summary>查看模型默认提示词</summary>
+                            <pre id="defaultSystemPrompt">服务就绪后显示。</pre>
+                        </details>
+                    </details>
+                    <details class="advanced">
+                        <summary>后台委派</summary>
+                        <div id="backendOptions">
+                            <label for="backend">后台模型</label
+                            ><select id="backend"></select>
+                            <p class="hint">
+                                新通话生效，当前通话期间保持不变。
+                            </p>
+                        </div>
+                        <label for="delegationMode">委派执行方式</label>
+                        <select id="delegationMode">
+                            <option value="disabled">关闭委派</option>
+                            <option value="execute" disabled>
+                                调用后台执行
+                            </option>
+                            <option value="preview" selected>
+                                仅预览委派指令
+                            </option>
+                        </select>
+                        <p class="hint">
+                            GUI
+                            预设仅预览指令。编辑后仍保留当前执行方式，仅对新通话生效。
+                        </p>
+                    </details>
+                    <details class="advanced">
+                        <summary>模型与打断详情</summary>
+                        <div class="barge-status">
+                            <span class="eyebrow">LIVE INTERRUPTION</span
+                            ><b id="bargeReadout">等待语音打断</b>
+                            <p>
+                                外放时直接插话。这里记录模型触发的停播；能量上升仅用于估计时间，不直接触发打断。
+                            </p>
+                        </div>
+                        <div class="model-info">
+                            <span>前台</span
+                            ><b id="frontendModel">LLaDA-Live · 实时交互</b
+                            ><span>语音</span><b>LLaDA-Live Talker (MTP) · 流式语音</b
+                            ><span>后台</span><b id="worker">检查中</b>
+                        </div>
+                    </details>
+                    <details class="advanced diagnostics">
+                        <summary>链路状态</summary>
+                        <div>
+                            <span>前台决策</span><b id="decision">—</b
+                            ><span>块往返</span><b id="latency">—</b
+                            ><span>待播音频</span><b id="buffer">0.0 s</b
+                            ><span>已发送块</span><b id="chunks">0</b>
+                        </div>
+                        <p id="sourceLabel" class="hint">尚未接通</p>
+                        <meter
+                            id="level"
+                            min="0"
+                            max="0.16"
+                            value="0"
+                            aria-label="输入电平"
+                        ></meter>
+                    </details>
+                </aside>
+            </div>
+            <footer>
+                <span>麦克风仅在通话或回声自检时启用</span
+                ><span>全双工语音</span>
+            </footer>
+        </div>
+        <aside id="drawer" class="drawer" hidden aria-label="通话详情">
+            <div class="drawer-head">
+                <strong id="drawerTitle">通话记录</strong
+                ><button
+                    id="closeDrawer"
+                    class="icon-button"
+                    aria-label="关闭侧栏"
+                >
+                    <svg><use href="#i-close" /></svg>
+                </button>
+            </div>
+            <nav class="drawer-tabs">
+                <button data-pane="tasksPane">
+                    后台任务 <span id="taskCount">0</span></button
+                ><button data-pane="transcriptPane">文字记录</button>
+            </nav>
+            <section id="tasksPane" class="drawer-pane" hidden>
+                <div id="tasks">
+                    <div class="panel-empty">
+                        复杂任务委派后，进度和结果会出现在这里。通话会继续进行。
+                    </div>
+                </div>
+            </section>
+            <section id="transcriptPane" class="drawer-pane" hidden>
+                <p class="hint">
+                    前台输出的连续文字，仅作辅助记录。用户语音没有逐字转写。
+                </p>
+                <div id="chat" class="transcript-flow">
+                    <p id="empty" class="panel-empty">通话文字将在这里记录。</p>
+                    <div id="transcriptText"></div>
+                </div>
+                <details class="recordings" hidden>
+                    <summary>本地录音片段</summary>
+                    <div id="recordings"></div>
+                </details>
+                <details class="event-log">
+                    <summary>通话事件</summary>
+                    <pre id="eventLog"></pre>
+                </details>
+                <button id="export" class="export-button">导出通话记录</button>
+            </section>
+        </aside>
+    </body>
+</html>

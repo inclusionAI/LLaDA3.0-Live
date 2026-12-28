@@ -1,0 +1,238 @@
+--- a/python/sglang/srt/arg_groups/field_order.py
++++ b/python/sglang/srt/arg_groups/field_order.py
+@@ -270,6 +270,9 @@
+     "speculative_num_steps",
+     "speculative_eagle_topk",
+     "speculative_num_draft_tokens",
++    "speculative_clover_cuda_graph",
++    "speculative_clover_verify_width",
++    "speculative_clover_tuned_moe",
+     "speculative_dflash_block_size",
+     "speculative_dspark_block_size",
+     "speculative_dspark_sps_table_path",
+--- a/python/sglang/srt/arg_groups/fields/spec.py
++++ b/python/sglang/srt/arg_groups/fields/spec.py
+@@ -69,6 +69,24 @@
+         Optional[int],
+         "The number of tokens sampled from the draft model in Speculative Decoding.",
+     ] = None
++    speculative_clover_cuda_graph: A[
++        Optional[str],
++        Arg(
++            help="Capture LLaDA-Live Clover batch-1 model phases on NVIDIA CUDA. An explicit full decode graph selects both phases by default.",
++            choices=["disabled", "preview", "verify", "both"],
++        ),
++    ] = None
++    speculative_clover_verify_width: A[
++        Optional[int],
++        "LLaDA-Live Clover causal verification window including the pending input. "
++        "Defaults to the full proposal width. Set to 8 to verify the pending token "
++        "and up to seven draft tokens per round.",
++    ] = None
++    speculative_clover_tuned_moe: A[
++        bool,
++        "Use SM90 BF16 Triton MoE tiles for native LLaDA-Live Clover preview and "
++        "verify at 8, 16 or 32 inputs (128 experts, top-8, unfused shared expert).",
++    ] = False
+     speculative_dflash_block_size: A[
+         Optional[int],
+         "DFLASH only. Block size (verify window length). Alias of --speculative-num-draft-tokens for DFLASH.",
+--- a/python/sglang/srt/speculative/spec_info.py
++++ b/python/sglang/srt/speculative/spec_info.py
+@@ -46,6 +46,7 @@
+     STANDALONE = auto()
+     NGRAM = auto()
+     NONE = auto()
++    CLOVER = auto()
+
+     @classmethod
+     def from_string(
+@@ -118,6 +119,9 @@
+     def is_dflash(self) -> bool:
+         return self == SpeculativeAlgorithm.DFLASH
+
++    def is_clover(self) -> bool:
++        return self == SpeculativeAlgorithm.CLOVER
++
+     def is_uno(self) -> bool:
+         return self == SpeculativeAlgorithm.UNO
+
+@@ -244,7 +248,11 @@
+
+         read_ragged_verify_mode()
+
+-        if self.is_dflash():
++        if self.is_clover():
++            from sglang.srt.speculative.clover_config import configure_clover
++
++            configure_clover(server_args)
++        elif self.is_dflash():
+             _handle_dflash(server_args)
+         elif self.is_uno():
+             _handle_uno(server_args)
+@@ -315,6 +323,10 @@
+             "Cannot create worker for NONE speculative algorithm."
+         )
+
++        if self.is_clover():
++            from sglang.srt.speculative.clover_worker import CloverWorker
++
++            return CloverWorker
+         if self.is_dflash():
+             # V2 worker drives both overlap and non-overlap (scheduler runs it
+             # synchronously when overlap is disabled), same as EAGLE.
+@@ -382,6 +394,8 @@
+     UNO_STATE = auto()
+     UNO_DRAFT = auto()
+     UNO_VERIFY = auto()
++    CLOVER_DRAFT = auto()
++    CLOVER_VERIFY = auto()
+
+
+ class SpecInput(ABC):
+@@ -415,6 +429,7 @@
+     # their own draft / verify SpecInput subclasses).
+     def is_draft_input(self) -> bool:
+         return self.spec_input_type in {
++            SpecInputType.CLOVER_DRAFT,
+             SpecInputType.EAGLE_DRAFT,
+             SpecInputType.EAGLE_DRAFT_EXTEND,
+             SpecInputType.FROZEN_KV_MTP_DRAFT,
+@@ -424,6 +439,7 @@
+
+     def is_verify_input(self) -> bool:
+         return self.spec_input_type in {
++            SpecInputType.CLOVER_VERIFY,
+             SpecInputType.EAGLE_VERIFY,
+             SpecInputType.FROZEN_KV_MTP_VERIFY,
+             SpecInputType.DFLASH_VERIFY,
+--- a/python/sglang/srt/speculative/spec_registry.py
++++ b/python/sglang/srt/speculative/spec_registry.py
+@@ -80,6 +80,9 @@
+         return False
+
+     def is_dflash(self) -> bool:
++        return False
++
++    def is_clover(self) -> bool:
+         return False
+
+     def is_uno(self) -> bool:
+--- a/python/sglang/srt/managers/scheduler.py
++++ b/python/sglang/srt/managers/scheduler.py
+@@ -2880,6 +2880,16 @@
+             self._add_request_to_queue(req)
+             return
+
++        if self.spec_algorithm.is_clover():
++            from sglang.srt.speculative.clover_config import validate_clover_request
++
++            error_msg = validate_clover_request(req)
++            if error_msg is not None:
++                req.set_finish_with_abort(error_msg)
++                self.init_req_max_new_tokens(req)
++                self._add_request_to_queue(req)
++                return
++
+         if self.spec_algorithm.is_dflash_family():
+             error_msg = validate_dflash_request(req, self.enable_overlap)
+             if error_msg is not None:
+--- a/python/sglang/srt/speculative/spec_utils.py
++++ b/python/sglang/srt/speculative/spec_utils.py
+@@ -1088,7 +1088,7 @@
+             mamba_track_grid(batch.tree_cache.page_size),
+             max_speculative_num_draft_tokens(),
+         )
+-    if batch.spec_algorithm.is_dflash_family():
++    if batch.spec_algorithm.is_dflash_family() or batch.spec_algorithm.is_clover():
+         batch.spec_info.prepare_for_decode(batch)
+     elif batch.spec_algorithm.is_uno():
+         from sglang.srt.speculative.uno_info import UnoDraftInput
+--- a/python/sglang/srt/mem_cache/allocation_sizing.py
++++ b/python/sglang/srt/mem_cache/allocation_sizing.py
+@@ -98,8 +98,8 @@
+         from sglang.srt.speculative.spec_info import SpeculativeAlgorithm
+
+         spec_algo = SpeculativeAlgorithm.from_string(spec_algorithm)
+-        if page_size > 1 or spec_algo.is_uno():
+-            # UNO's double-buffer reserve applies at every page size. Larger
++        if page_size > 1 or spec_algo.is_uno() or spec_algo.is_clover():
++            # The UNO/CLOVER block reserve applies at every page size. Larger
+             # pages may additionally round the allocation up by page_size - 1.
+             extra = max(extra, get_alloc_reserve_per_decode() + page_size - 1)
+     return extra
+--- a/python/sglang/srt/entrypoints/http_server.py
++++ b/python/sglang/srt/entrypoints/http_server.py
+@@ -831,6 +831,7 @@
+         {
+             **server_args.resolved_dict(),
+             "launch_command": server_args.launch_command,
++            "duplex_rejection": os.environ.get("DUPLEX_CLOVER_SAMPLING") == "rejection",
+             **_global_state.scheduler_info,
+             "startup_time": _global_state.tokenizer_manager.startup_time,
+             "internal_states": internal_states,
+--- a/python/sglang/srt/models/deepseek_common/attention_backend_handler.py
++++ b/python/sglang/srt/models/deepseek_common/attention_backend_handler.py
+@@ -237,5 +237,15 @@
+
+
+ def handle_attention_triton(attn, forward_batch):
++    # DLLM decode graphs are captured with zero-filled dummy prefix lengths,
++    # but real generated blocks always replay after a committed prompt/block
++    # and therefore take the absorbed MLA path in eager execution. Pin the
++    # static graph to MLA so capture and replay have the same Q/K/V layout.
++    if (
++        forward_batch.forward_mode.is_dllm_extend()
++        and getattr(forward_batch, "dllm_cuda_graph_capture", False)
++    ):
++        return _dispatch_mla_subtype(attn, forward_batch)
++
+     if is_in_tc_piecewise_cuda_graph() or is_in_breakable_cuda_graph():
+         return AttnForwardMethod.MLA
+--- a/python/sglang/srt/layers/attention/linear/kda_backend.py
++++ b/python/sglang/srt/layers/attention/linear/kda_backend.py
+@@ -824,3 +824,9 @@
+         physical_num_tokens = mixed_qkv.shape[0]
+-        logical_num_tokens = int(query_start_loc[-1])
++        # LLaDA-Live graph buckets are unpadded and validated on the host.
++        # Reading a device scalar here would synchronize each KDA layer.
++        logical_num_tokens = (
++            physical_num_tokens
++            if getattr(forward_batch, "llada_live_short", False)
++            else int(query_start_loc[-1])
++        )
+         if logical_num_tokens < physical_num_tokens:
+--- a/python/sglang/srt/managers/io_struct.py
++++ b/python/sglang/srt/managers/io_struct.py
+@@ -261,3 +261,3 @@
+     # Session info for continual prompting
+-    session_params: Optional[Dict[str, Any]] = None
++    session_params: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]] = None
+
+@@ -406,3 +406,8 @@
+             raise ValueError("session_id and session_params cannot both be set.")
+         self._handle_parallel_sampling()
++        if isinstance(self.session_params, list):
++            if self.is_single or len(self.session_params) != self.batch_size or self.parallel_sample_num != 1:
++                raise ValueError("Expected one session per batch row with n=1")
++            if len({row.get("id") for row in self.session_params}) != self.batch_size:
++                raise ValueError("Session ids must be distinct within a batch")
+
+@@ -928,3 +933,4 @@
+             modalities=self.modalities[i] if self.modalities else None,
+-            session_params=self.session_params,
++            session_params=(self.session_params[i] if isinstance(self.session_params, list)
++                            else self.session_params),
+             lora_path=self.lora_path[i] if self.lora_path is not None else None,
+--- a/python/sglang/srt/session/streaming_session.py
++++ b/python/sglang/srt/session/streaming_session.py
+@@ -312,2 +312,9 @@
+         target = len(req.origin_input_ids) + finished_len
++        # Synchronous CLOVER has no in-flight verify. The pending bonus
++        # token has a reserved location but no causal KV or recurrent state.
++        if req.spec_verify_ct:
++            from sglang.srt.runtime_context import get_spec
++
++            if get_spec().speculative_algorithm == "CLOVER":
++                target = min(target, req.kv.kv_committed_len)
+         self._trim_overshoot(req, finished_len)

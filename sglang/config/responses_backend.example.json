@@ -1,0 +1,22 @@
+{
+  "base_url": "https://api.openai.com/v1/",
+  "key_file": "config/backend.key",
+  "model": "your-model",
+  "allowed_models": [
+    "your-model"
+  ],
+  "max_completion_tokens": 4096,
+  "timeout_seconds": 30,
+  "max_tool_calls": 6,
+  "fallback_models": [],
+  "primary_timeout_seconds": 26,
+  "stream": true,
+  "local_tools": false,
+  "task_budget_seconds": 48,
+  "live_primary_seconds": 13,
+  "live_budget_seconds": 24,
+  "selectable_models": [
+    "your-model"
+  ],
+  "minimal_request_models": []
+}

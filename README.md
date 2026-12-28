@@ -1,0 +1,140 @@
+<p align="center">
+  <img src="assets/teams.png" width="440" alt="Ant Group, Inclusion AI, LLaDA and Venus">
+</p>
+
+<h1 align="center">LLaDA3.0-Live<br>Listening, Speaking, and Delegating in Real-Time Full Duplex</h1>
+
+<p align="center">
+  <a href="https://arxiv.org/abs/ARXIV_ID"><img src="https://img.shields.io/badge/Technical%20Report-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report"></a>
+  <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
+  <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
+  <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
+  <br>
+  <a href="#web-demo-on-one-gpu"><img src="https://img.shields.io/badge/Quick%20Start-Web%20Demo-1677ff" alt="Quick start with the web demo"></a>
+  <a href="sglang/docs/cookbook/llada_live.md"><img src="https://img.shields.io/badge/SGLang-Serving-7254d8" alt="SGLang serving guide"></a>
+  <a href="#bibtex"><img src="https://img.shields.io/badge/Cite-BibTeX-b5212f" alt="BibTeX"></a>
+</p>
+
+<p align="center">
+  <strong>Inclusion AI</strong> &nbsp;·&nbsp; <strong>AntAfu</strong> &nbsp;·&nbsp; <strong>Venus Team</strong><br>
+  Ant Group
+</p>
+
+**LLaDA3.0-Live** is a full-duplex speech-to-speech model for Chinese and English. It keeps listening while it speaks, so it can continue through a brief “mm-hmm,” pause when you interrupt, and revise a task while an agent works in the background.
+
+## ✨ Highlights
+
+- 🎙️ **Full-duplex conversation.** LLaDA3.0-Live scored **94.3/100** on the Artificial Analysis Intelligence Index Conversational Dynamics benchmark. On Full-Duplex-Bench v1.5, it stopped speaking **600 ms** after an interruption began and replied **990 ms** after it ended, on average.
+- 🤖 **Asynchronous delegation.** You can give [Agent-Venus](https://github.com/inclusionAI/Agent-Venus) new instructions by voice while it works on your desktop. LLaDA3.0-Live achieved **53.0% Pass@1** on [Full-Duplex-Bench v3](assets/duplex-benchmarks.png) with each of three backends.
+- ⚡ **Self-speculative decoding.** The Thinker drafts tokens with block diffusion and verifies them autoregressively on the same backbone. The self-speculative variant averaged **2.63 tokens per forward pass**.
+- 🔊 **Expressive speech.** The Talker streams **24 kHz** audio with control over pitch, speaking rate, loudness, emotion, dialect, and nonverbal sounds. It produced its first frame about **10 ms** after synthesis began.
+
+![LLaDA3.0-Live and seven baselines on audio, reasoning, recognition, conversation, delegation, and synthesis benchmarks.](assets/figure-1-benchmarks.png)
+
+*Figure 1. General capabilities (left) and full-duplex interaction (right). Dark blue bars show LLaDA3.0-Live. Longer bars indicate better performance.*
+
+## 📚 Model Architecture
+
+The encoder converts each 400 ms chunk of 16 kHz mono audio into five embeddings. The **Thinker** processes them with a **7.9B** mixture-of-experts backbone that activates **1.3B parameters per token**. The **Talker** converts reply text into 80 ms audio frames, while the runtime routes validated task requests to an external agent.
+
+![Thinker routes speech text to Talker and requests to a backend. The next panels show draft verification and a weather lookup during a conversation.](assets/figure-2-architecture.png)
+
+*Figure 2. [Thinker–Talker architecture (a)](assets/architecture.png), [self-speculative decoding (b)](assets/decoding.png), and [a weather lookup during a live conversation (c)](assets/weather.png).*
+
+## 📊 Evaluation Results
+
+![LLaDA3.0-Live scores 94.3 out of 100 on conversational dynamics and 53.0% Pass@1 on task delegation. Mean turn-taking, stop, and post-interruption reply times are 0.73, 0.60, and 0.99 seconds.](assets/duplex-benchmarks.png)
+
+*The upper panels show the top nine results per benchmark. LLaDA3.0-Live scored 53.0% Pass@1 on Full-Duplex-Bench v3 with each backend (Qwen3.5-9B, DeepSeek4.1-Flash, and Ling3.2-Flash). Hosted API latencies exclude measured network round-trip time.*
+
+### Decoding Efficiency
+
+The self-speculative variant averaged **2.63 tokens per forward pass** compared with **1.00** for the autoregressive baseline. The variants differed in both pre-training and decoding. The time per pass can vary, so the ratio alone cannot predict end-to-end speedup.
+
+In a separate spoken question answering test, enabling CUDA Graph increased throughput from **129.34 to 426.33 text tokens/s**. The 95th-percentile time to the first text token rose from 54.97 to 57.52 ms. Each configuration ran 360 requests without SGLang.
+
+## 📌 Quick Start
+
+Use [Transformers and PyTorch](hf/README.md) for a single conversation on one GPU. For concurrent calls, see the [SGLang deployment guide](sglang/docs/cookbook/llada_live.md). Both runtimes use the [same checkpoint](docs/cookbook/README.md#use-one-checkpoint) and [browser client](web/).
+
+### Web demo on one GPU
+
+Start at the repository root on Linux with Python 3.12 and a BF16-capable NVIDIA GPU. Replace `YOUR_REVIEWED_COMMIT_HASH` with a reviewed [checkpoint revision](https://huggingface.co/inclusionAI/LLaDA3.0-Live/commits/main). Keep each revision in its own directory outside the source tree.
+
+```bash
+cd hf
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-hf.txt -r requirements-tts.txt
+export CUDA_VISIBLE_DEVICES=0
+REVISION="YOUR_REVIEWED_COMMIT_HASH"
+export MODEL_ROOT="$HOME/models/LLaDA3.0-Live-$REVISION"
+hf download inclusionAI/LLaDA3.0-Live --revision "$REVISION" --local-dir "$MODEL_ROOT" &&
+  python serve_web.py --model-root "$MODEL_ROOT"
+```
+
+Open [the call page](http://127.0.0.1:18884/) on the GPU host. Select **Microphone**, start a call, and ask for a story. Interrupt with “Make it shorter” while the assistant is speaking. You can also select **Audio file** to try a recording. The demo previews delegation requests locally. It does not execute them.
+
+Both runtimes default to greedy autoregressive decoding. To try self-speculative decoding in the [Transformers web demo](hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu), append `--mode self_spec` to the launch command. Add `--sampling rejection` for rejection sampling on speech tokens.
+
+### Replay a recording
+
+Stop the web demo with Ctrl+C to free the GPU. In the same shell, replace `question.wav` with a 16 kHz mono recording and choose an unused output path.
+
+```bash
+python run_duplex.py --model-root "$MODEL_ROOT" --audio question.wav --output reply.wav
+```
+
+The script saves the first spoken reply as a 24 kHz WAV file. For English output, append `--language english`.
+
+### Synthesize speech from text
+
+To try the Talker on its own, run this command in the same environment. It writes 24 kHz mono audio to `hello.wav`.
+
+```bash
+python -m llada_live_tts --model "$MODEL_ROOT/talker" --language English \
+  --text "It's eighteen degrees in Hangzhou." --out hello.wav
+```
+
+## 🚀 SGLang Support
+
+The [SGLang and SGLang-Omni runtime](sglang/README.md) runs the Thinker on one GPU and the Talker on a second GPU with eight synthesis slots. Use a separate Python environment for this runtime.
+
+1. [Install the serving stack](sglang/docs/cookbook/llada_live.md#install-the-serving-stack) and [set `DUPLEX_MODEL_ROOT`](sglang/docs/cookbook/llada_live.md#configure-the-service) to the same snapshot you downloaded above.
+2. [Start a call](sglang/docs/cookbook/llada_live.md#start-a-call) and check the service status.
+3. [Test eight concurrent calls](sglang/docs/cookbook/llada_live.md#verify-eight-calls) or [connect a background agent](sglang/docs/cookbook/llada_live.md#background-tasks).
+
+### Skydive-like PoC
+
+The [macOS demo](examples/agent_venus/README.md) pairs LLaDA3.0-Live with [Agent-Venus-35BA3B](https://huggingface.co/inclusionAI/Agent-Venus-35BA3B). You can change a task by voice while the agent is working. With both services ready, run `./run.command --smoke` from `examples/agent_venus/` to check them with an isolated button. Before starting a desktop session, review [what the client shares](examples/agent_venus/README.md#start-on-macos) with each endpoint.
+
+## 🛠️ Development
+
+- Explore the [Thinker](hf/llada_live_thinker/modeling_llada_live.py), [Talker](hf/llada_live_tts/modeling_talker.py), and [streaming Python API](hf/docs/cookbook/llada_live_hf.md#python-api).
+- [Export a single runtime](docs/cookbook/README.md#export-one-implementation) or follow the [contributing guide](CONTRIBUTING.md) to test a change.
+
+## ⚖️ License
+
+The source code is licensed under the [Apache License 2.0](LICENSE). The serving runtime builds on [SGLang](https://github.com/sgl-project/sglang) and [SGLang-Omni](https://github.com/sgl-project/sglang-omni). See the [legal notice](LEGAL.md) for guidance on code comments.
+
+## BibTeX
+
+If you use LLaDA3.0-Live in your research, please cite the technical report.
+
+```bibtex
+@techreport{chen2026llada3live,
+  title       = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
+  author      = {Chen, Haoxing and Chen, Kun and Chen, Xueyi and Cui, Zhiyu and
+                 Gu, Jinjie and Gu, Zhangxuan and Huang, Yuge and Jiang, Yilei and
+                 Lan, Zhenzhong and Li, Hao and Li, Jianguo and Li, Yuke and
+                 Liu, Huabin and Liu, Haoxuan and Liu, Kaiyang and Liu, Jian and
+                 Liu, Lin and Liu, Zihang and Lou, Yuxuan and Ma, Yuxin and
+                 Ma, Guobin and Sun, Xiusong and Sun, Renhe and Tao, Ye and
+                 Wang, Qi and Wang, Huanyu and Wang, Weiqiang and Wei, Lingxiao and
+                 Wu, Jincenzi and Wu, Rumeng and Xing, Yipeng and Yan, Chenyi and
+                 Yang, Kai and Zhang, Yingtao and Zhang, Zhihui and Zhou, Yuan and
+                 Zhu, Liwang and Zhu, Pengcheng},
+  institution = {Ant Group},
+  year        = {2026}
+}
+```

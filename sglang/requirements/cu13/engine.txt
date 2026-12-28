@@ -1,0 +1,13 @@
+# CPython 3.12, Linux x86_64. Install with scripts/setup_clean.sh.
+-r serving.txt
+flashinfer-python==0.6.18 --hash=sha256:d5d26edb48f8def0bf28b2c94415aef7f0754e2cd9e3cb3d6e7081262d068aad
+huggingface-hub==1.22.0 --hash=sha256:b09e19309ae09ee0a71892701c4fe70af39ab4e00817321dc62f2289a977249b
+nvidia-cudnn-cu13==9.20.0.48 --hash=sha256:0c45dd8eeb50b603f07995b1b300c62ffe6a1980482b82b3bcf94a4ca9d49304
+nvidia-nccl-cu13==2.29.7 --hash=sha256:edd81538446786ec3b73972543e53bb43bcaf0bfc8ef76cb679fcc390ffe136d
+sgl-deep-gemm==0.2.0 --hash=sha256:f208c333fca6686b482abc1e2dbb1960cd73be92f632829dc46fd6f7e9b9fb4d
+sglang-kernel==0.4.7 --hash=sha256:666f39de214a1558c5a98f43e6562e1032d8d08823b61f6a307830882f3241ce
+tokenizers==0.22.2 --hash=sha256:369cc9fc8cc10cb24143873a0d95438bb8ee257bb80c71989e3ee290e8d72c67
+torch==2.13.0 --hash=sha256:796633c4cdf0fe2cdced72d8f88f22e73dbcfce83132763162f6d4bff13b820b
+torchvision==0.28.0 --hash=sha256:028a3d481b37d785605620d7cdad897064c5a55bae2aa1f2658766333e291940
+transformers==5.12.1 --hash=sha256:2a5e109d2021265df7098ffbb738295acaf5ad256f12cbc586db2ea4dcbb1a8a
+triton==3.7.1 --hash=sha256:7e40869937a68206ec70d7f25bb7ec6433cb083f9135e1f36dbd318dc449a728
