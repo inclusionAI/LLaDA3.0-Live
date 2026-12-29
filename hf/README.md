@@ -5,7 +5,7 @@
 <h1 align="center">LLaDA3.0-Live · Transformers</h1>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/ARXIV_ID"><img src="https://img.shields.io/badge/Technical%20Report-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report"></a>
+  <a href="https://arxiv.org/abs/2612.44721"><img src="https://img.shields.io/badge/Technical%20Report-2612.44721-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report on arXiv (2612.44721)"></a>
   <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
   <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
   <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
@@ -13,6 +13,7 @@
   <a href="#talk-on-one-gpu"><img src="https://img.shields.io/badge/Quick%20Start-Web%20Demo-1677ff" alt="Quick start with the web demo"></a>
   <a href="#model-architecture"><img src="https://img.shields.io/badge/Model-Architecture-0f897d" alt="Model architecture"></a>
   <a href="docs/cookbook/llada_live_hf.md"><img src="https://img.shields.io/badge/Inference-Cookbook-7254d8" alt="Inference Cookbook"></a>
+  <a href="#bibtex"><img src="https://img.shields.io/badge/Cite-BibTeX-b5212f" alt="BibTeX"></a>
 </p>
 
 Run a full-duplex conversation in Chinese or English on one GPU with Transformers and PyTorch. The Thinker keeps listening as the Talker speaks. The web demo can preview a task request while you continue talking.
@@ -106,3 +107,25 @@ Import the streaming Talker with `from llada_live_tts import LLaDA3LiveTalker`. 
 Review custom code before using the Transformers Auto classes. The inference source is distributed under the [Apache License 2.0](LICENSE).
 
 To include the figures in a standalone source export, keep `assets/` alongside `hf/` and `web/`.
+
+## BibTeX
+
+If you use LLaDA3.0-Live in your research, please cite our [technical report (arXiv:2612.44721)](https://arxiv.org/abs/2612.44721).
+
+```bibtex
+@article{LLaDA3Live,
+  title = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
+  author = {Haoxing Chen and Kun Chen and Xueyi Chen and Zhiyu Cui and
+            Jinjie Gu and Zhangxuan Gu and Yuge Huang and Yilei Jiang and
+            Zhenzhong Lan and Hao Li and Jianguo Li and Yuke Li and
+            Huabin Liu and Haoxuan Liu and Kaiyang Liu and Jian Liu and
+            Lin Liu and Zihang Liu and Yuxuan Lou and Yuxin Ma and
+            Guobin Ma and Xiusong Sun and Renhe Sun and Ye Tao and
+            Qi Wang and Huanyu Wang and Weiqiang Wang and Lingxiao Wei and
+            Jincenzi Wu and Rumeng Wu and Yipeng Xing and Chenyi Yan and
+            Kai Yang and Yingtao Zhang and Zhihui Zhang and Yuan Zhou and
+            Liwang Zhu and Pengcheng Zhu},
+  journal = {arXiv preprint arXiv:2612.44721},
+  year = {2026}
+}
+```

@@ -5,7 +5,7 @@
 <h1 align="center">LLaDA3.0-Live<br>Listening, Speaking, and Delegating in Real-Time Full Duplex</h1>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/ARXIV_ID"><img src="https://img.shields.io/badge/Technical%20Report-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report"></a>
+  <a href="https://arxiv.org/abs/2612.44721"><img src="https://img.shields.io/badge/Technical%20Report-2612.44721-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report on arXiv (2612.44721)"></a>
   <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
   <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
   <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
@@ -20,7 +20,7 @@
   Ant Group
 </p>
 
-**LLaDA3.0-Live** is a full-duplex speech-to-speech model for Chinese and English. It keeps listening while it speaks, so it can continue through a brief “mm-hmm,” pause when you interrupt, and revise a task while an agent works in the background.
+**LLaDA3.0-Live** is an open-source, full-duplex speech-to-speech model for Chinese and English. It listens while it speaks, so it can keep talking through a brief “mm-hmm” or pause when you interrupt. If an agent is searching in the background, you can say “Actually, check Friday instead” to update the request by voice.
 
 ## ✨ Highlights
 
@@ -119,22 +119,22 @@ The source code is licensed under the [Apache License 2.0](LICENSE). The serving
 
 ## BibTeX
 
-If you use LLaDA3.0-Live in your research, please cite the technical report.
+If you use LLaDA3.0-Live in your research, please cite our [technical report (arXiv:2612.44721)](https://arxiv.org/abs/2612.44721).
 
 ```bibtex
-@techreport{chen2026llada3live,
-  title       = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
-  author      = {Chen, Haoxing and Chen, Kun and Chen, Xueyi and Cui, Zhiyu and
-                 Gu, Jinjie and Gu, Zhangxuan and Huang, Yuge and Jiang, Yilei and
-                 Lan, Zhenzhong and Li, Hao and Li, Jianguo and Li, Yuke and
-                 Liu, Huabin and Liu, Haoxuan and Liu, Kaiyang and Liu, Jian and
-                 Liu, Lin and Liu, Zihang and Lou, Yuxuan and Ma, Yuxin and
-                 Ma, Guobin and Sun, Xiusong and Sun, Renhe and Tao, Ye and
-                 Wang, Qi and Wang, Huanyu and Wang, Weiqiang and Wei, Lingxiao and
-                 Wu, Jincenzi and Wu, Rumeng and Xing, Yipeng and Yan, Chenyi and
-                 Yang, Kai and Zhang, Yingtao and Zhang, Zhihui and Zhou, Yuan and
-                 Zhu, Liwang and Zhu, Pengcheng},
-  institution = {Ant Group},
-  year        = {2026}
+@article{LLaDA3Live,
+  title = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
+  author = {Haoxing Chen and Kun Chen and Xueyi Chen and Zhiyu Cui and
+            Jinjie Gu and Zhangxuan Gu and Yuge Huang and Yilei Jiang and
+            Zhenzhong Lan and Hao Li and Jianguo Li and Yuke Li and
+            Huabin Liu and Haoxuan Liu and Kaiyang Liu and Jian Liu and
+            Lin Liu and Zihang Liu and Yuxuan Lou and Yuxin Ma and
+            Guobin Ma and Xiusong Sun and Renhe Sun and Ye Tao and
+            Qi Wang and Huanyu Wang and Weiqiang Wang and Lingxiao Wei and
+            Jincenzi Wu and Rumeng Wu and Yipeng Xing and Chenyi Yan and
+            Kai Yang and Yingtao Zhang and Zhihui Zhang and Yuan Zhou and
+            Liwang Zhu and Pengcheng Zhu},
+  journal = {arXiv preprint arXiv:2612.44721},
+  year = {2026}
 }
 ```
