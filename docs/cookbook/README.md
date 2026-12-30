@@ -5,6 +5,7 @@ Start with a clean shell for each runtime. The guides live with their implementa
 | Goal | Working directory | Guide |
 | --- | --- | --- |
 | Start a browser call on one GPU | `hf/` | [HF Web demo](../../hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu) |
+| Start a browser call on a Mac with Apple silicon | `hf/` | [MLX](../../hf/docs/cookbook/llada_live_hf.md#apple-silicon-with-mlx) |
 | Replay a recording on one GPU | `hf/` | [Transformers and PyTorch](../../hf/docs/cookbook/llada_live_hf.md) |
 | Stream PCM through a Python session | `hf/` | [Python API](../../hf/docs/cookbook/llada_live_hf.md#python-api) |
 | Deploy a browser demo with eight synthesis slots on two GPUs | `sglang/` | [SGLang and SGLang-Omni](../../sglang/docs/cookbook/llada_live.md) |

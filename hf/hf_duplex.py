@@ -1,9 +1,11 @@
 """Run a LLaDA3 Live Thinker from a WAV file or a loopback WebSocket."""
 
 import argparse
+from importlib.util import find_spec
 import json
 from math import gcd
 from pathlib import Path
+import sys
 import threading
 import time
 
@@ -26,6 +28,41 @@ def load_model(path):
         dtype="auto",
         device_map={"": 0},
     ).eval()
+
+
+def add_backend_options(parser):
+    on_mac = sys.platform == "darwin" and find_spec("mlx") is not None
+    parser.add_argument(
+        "--backend",
+        choices=("torch", "mlx"),
+        default="mlx" if on_mac else "torch",
+        help="mlx runs on Apple silicon with greedy AR decoding",
+    )
+
+
+def check_backend_options(parser, args):
+    if args.backend == "mlx" and find_spec("mlx") is None:
+        parser.error("--backend mlx needs the packages in requirements-mlx.txt")
+    if args.backend == "mlx" and args.mode != "ar":
+        parser.error("The MLX backend supports --mode ar only. Other modes need --backend torch")
+
+
+def load_thinker(path, args):
+    if args.backend == "torch":
+        return load_model(path)
+    from llada_live_mlx import load_model as load_mlx
+
+    return load_mlx(path)
+
+
+def load_talker(path, args):
+    if args.backend == "torch":
+        from llada_live_tts import LLaDA3LiveTalker
+
+        return LLaDA3LiveTalker.from_pretrained(path)
+    from llada_live_mlx import load_talker as load_mlx
+
+    return load_mlx(path)
 
 
 def add_prompt_options(parser, *, audio_only=False):
@@ -166,6 +203,7 @@ def main():
     parser.add_argument("--repetition-penalty", type=float, default=1.05)
     parser.add_argument("--history-window", type=int, default=128)
     parser.add_argument("--seed", type=int)
+    add_backend_options(parser)
     add_prompt_options(parser)
     parser.add_argument(
         "--tail", type=int, default=20, help="400 ms quiet chunks after EOF"
@@ -177,10 +215,11 @@ def main():
         parser.error("Invalid tail or max-sessions")
     if args.sampling == "rejection" and args.mode != "self_spec":
         parser.error("--sampling rejection requires --mode self_spec")
+    check_backend_options(parser, args)
     model_dir = args.model.resolve(strict=True)
     default = selected_prompt(args, model_dir)
     tokenizer = load_tokenizer(model_dir)
-    model = load_model(model_dir)
+    model = load_thinker(model_dir, args)
 
     def open_call(prompt):
         return model.new_duplex_session(
@@ -204,7 +243,8 @@ def main():
                     json.dumps(timed_step(call, chunk), ensure_ascii=False), flush=True
                 )
     else:
-        model.prepare_duplex_audio()
+        if args.backend == "torch":
+            model.prepare_duplex_audio()
         serve(open_call, args.port, args.max_sessions)
 
 

@@ -40,6 +40,7 @@ def verify_source(root):
         "AUDIO_LICENSE",
         "README.md",
         "requirements-hf.txt",
+        "requirements-mlx.txt",
         "requirements-tts.txt",
         "docs/cookbook/llada_live_hf.md",
         "run_duplex.py",
@@ -59,6 +60,9 @@ def verify_source(root):
             "runtime",
             "text_normalization",
         )
+    )
+    required.update(
+        f"llada_live_mlx/{name}.py" for name in ("__init__", "model", "session", "talker")
     )
     required.update(
         f"llada_live_thinker/{name}"

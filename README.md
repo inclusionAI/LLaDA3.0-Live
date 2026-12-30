@@ -55,7 +55,7 @@ In a separate spoken question answering test, enabling CUDA Graph increased thro
 
 ## 📌 Quick Start
 
-Use [Transformers and PyTorch](hf/README.md) for a single conversation on one GPU. For concurrent calls, see the [SGLang deployment guide](sglang/docs/cookbook/llada_live.md). Both runtimes use the [same checkpoint](docs/cookbook/README.md#use-one-checkpoint) and [browser client](web/).
+Use [Transformers and PyTorch](hf/README.md) for a single conversation on one GPU. On a Mac with Apple silicon, use the [MLX backend](hf/docs/cookbook/llada_live_hf.md#apple-silicon-with-mlx). For concurrent calls, see the [SGLang deployment guide](sglang/docs/cookbook/llada_live.md). Both runtimes use the [same checkpoint](docs/cookbook/README.md#use-one-checkpoint) and [browser client](web/).
 
 ### Web demo on one GPU
 

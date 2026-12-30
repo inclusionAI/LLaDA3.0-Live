@@ -50,6 +50,17 @@ Open [the call page](http://127.0.0.1:18884/) on the GPU host. Select **Micropho
 
 The default decoder is greedy autoregressive (AR). For self-speculative decoding, add `--mode self_spec` to the [web demo](docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu) command. Add `--sampling rejection` for speech-only rejection sampling.
 
+### Talk on a Mac
+
+On Apple silicon the same demo runs on [MLX](https://github.com/ml-explore/mlx) and needs no NVIDIA GPU. Install one requirements file instead of the two above, then start the demo with the same command.
+
+```bash
+python -m pip install -r requirements-mlx.txt
+python serve_web.py --model-root "$MODEL_ROOT"
+```
+
+See [Apple silicon with MLX](docs/cookbook/llada_live_hf.md#apple-silicon-with-mlx) for memory use, measured speed and limits.
+
 ### Replay a recording
 
 Stop the web demo with Ctrl+C to free the GPU. In the same shell, replace `question.wav` with a 16 kHz mono recording and choose an unused output path.
@@ -101,6 +112,7 @@ Import the streaming Talker with `from llada_live_tts import LLaDA3LiveTalker`. 
 | Check the model directory or select a decoder | [HF cookbook](docs/cookbook/llada_live_hf.md) |
 | Stream microphone frames | [Python API](docs/cookbook/llada_live_hf.md#python-api) |
 | Serve duplex events locally | [WebSocket](docs/cookbook/llada_live_hf.md#local-websocket) |
+| Run both models on a Mac | [MLX](docs/cookbook/llada_live_hf.md#apple-silicon-with-mlx) |
 | Stream speech on CUDA or CPU | [Talker](docs/cookbook/llada_live_hf.md#streaming-talker) |
 | Check a source archive | [Release checks](docs/cookbook/llada_live_hf.md#check-a-source-release) |
 

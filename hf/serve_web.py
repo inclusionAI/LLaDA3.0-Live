@@ -20,8 +20,15 @@ from websockets.datastructures import Headers
 from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Response
 
-from hf_duplex import SAMPLES, load_model, load_tokenizer, timed_step
-from llada_live_tts import LLaDA3LiveTalker
+from hf_duplex import (
+    SAMPLES,
+    add_backend_options,
+    check_backend_options,
+    load_talker,
+    load_thinker,
+    load_tokenizer,
+    timed_step,
+)
 from llada_live_tts.instruct import select_instruct
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -267,14 +274,14 @@ class Conversation:
 async def main(args):
     path = args.model_root / "thinker"
     tokenizer = load_tokenizer(path)
-    model = load_model(path)
-    talker = LLaDA3LiveTalker.from_pretrained(args.model_root / "talker")
+    model = load_thinker(path, args)
+    talker = load_talker(args.model_root / "talker", args)
     talker.prewarm()
     cfg = json.loads((path / "config.json").read_text())["duplex"]
     default = cfg["system_prompt"]
     status = dict(
         frontend="LLaDA3 Live · HF",
-        tts="LLaDA-Live Talker (MTP) · PyTorch",
+        tts="LLaDA-Live Talker (MTP) · " + {"torch": "PyTorch", "mlx": "MLX"}[args.backend],
         chunk_ms=[400],
         playback_lead_ms=400,
         worker_ready=False,
@@ -338,7 +345,9 @@ async def main(args):
         busy = True
         session = Conversation(ws, tokenizer, talker)
         try:
-            await session.run(model, dict(mode=args.mode, sampling=args.sampling))
+            await session.run(
+                model, dict(mode=args.mode, sampling=args.sampling, capacity=args.capacity)
+            )
         except ConnectionClosed:
             pass
         except Exception as error:
@@ -366,7 +375,10 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=18884)
     parser.add_argument("--mode", choices=("ar", "self_spec"), default="ar")
     parser.add_argument("--sampling", choices=("greedy", "rejection"), default="greedy")
+    parser.add_argument("--capacity", type=int, default=32768, help="Context tokens per call")
+    add_backend_options(parser)
     args = parser.parse_args()
     if args.sampling == "rejection" and args.mode != "self_spec":
         parser.error("Use --mode self_spec for rejection sampling")
+    check_backend_options(parser, args)
     asyncio.run(main(args))

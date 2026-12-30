@@ -10,13 +10,15 @@ import soundfile as sf
 import torch
 
 from hf_duplex import (
+    add_backend_options,
     add_prompt_options,
     audio_chunks,
-    load_model,
+    check_backend_options,
+    load_talker,
+    load_thinker,
     load_tokenizer,
     selected_prompt,
 )
-from llada_live_tts import LLaDA3LiveTalker
 from llada_live_tts.instruct import select_instruct
 
 
@@ -89,18 +91,20 @@ def main():
     parser.add_argument("--mode", choices=("ar", "self_spec"), default="ar")
     parser.add_argument("--sampling", choices=("greedy", "rejection"), default="greedy")
     parser.add_argument("--tail", type=int, default=80)
+    add_backend_options(parser)
     add_prompt_options(parser, audio_only=True)
     args = parser.parse_args()
     if args.tail < 0 or (args.sampling == "rejection" and args.mode != "self_spec"):
         parser.error("Use a nonnegative tail and select self_spec for rejection")
-    if not torch.cuda.is_available():
-        parser.error("The combined example requires a CUDA GPU")
+    check_backend_options(parser, args)
+    if args.backend == "torch" and not torch.cuda.is_available():
+        parser.error("The PyTorch backend requires a CUDA GPU")
     thinker = args.model_root / "thinker"
     prompt = selected_prompt(args, thinker)
     tokenizer = load_tokenizer(thinker)
-    model = load_model(thinker)
-    talker = LLaDA3LiveTalker.from_pretrained(args.model_root / "talker")
-    if talker.rt.device != model.device:
+    model = load_thinker(thinker, args)
+    talker = load_talker(args.model_root / "talker", args)
+    if args.backend == "torch" and talker.rt.device != model.device:
         raise RuntimeError("Expected both models on the first visible GPU")
     metrics = {}
     with model.new_duplex_session(
@@ -122,12 +126,20 @@ def main():
                 out.write(pcm.reshape(-1))
     if not metrics["eos"] or not metrics["frames"]:
         raise RuntimeError("Incomplete speech output")
+    if args.backend == "mlx":
+        import mlx.core as mx
+
+        device = talker_device = str(mx.default_device())
+        peak = mx.get_peak_memory()
+    else:
+        device, talker_device = str(model.device), str(talker.rt.device)
+        peak = torch.cuda.max_memory_allocated()
     print(
         json.dumps(
             dict(
-                device=str(model.device),
-                talker_device=str(talker.rt.device),
-                peak_allocated_gib=torch.cuda.max_memory_allocated() / 2**30,
+                device=device,
+                talker_device=talker_device,
+                peak_allocated_gib=peak / 2**30,
                 **metrics,
             )
         )

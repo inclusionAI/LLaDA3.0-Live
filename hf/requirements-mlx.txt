@@ -1,0 +1,13 @@
+# Apple silicon. Replaces requirements-hf.txt and requirements-tts.txt.
+# SciPy is newer than in requirements-hf.txt because 1.15.3 fails to load on macOS 27.
+mlx==0.33.0
+torch==2.13.0
+transformers==5.2.0
+accelerate==1.10.0
+tokenizers==0.22.1
+safetensors==0.6.2
+numpy==1.26.4
+scipy==1.17.1
+soundfile==0.13.1
+websockets==15.0.1
+wetext==0.1.7

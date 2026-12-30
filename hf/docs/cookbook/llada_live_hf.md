@@ -52,6 +52,40 @@ If the Thinker misses the duplex end marker, restore a preset and append custom 
 
 HF previews task instructions locally and never calls a provider. Call recordings stay in the browser. Download them before refreshing. The page uses `/api/status` and `/api/conversation`. The [Thinker-only socket](#local-websocket) uses a different protocol.
 
+## Apple silicon with MLX
+
+`llada_live_mlx/` runs the Thinker and Talker on the GPU of an Apple silicon Mac. It reads the same snapshot, so no weight conversion is needed. Use a separate environment.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-mlx.txt
+python serve_web.py --model-root "$MODEL_ROOT"
+```
+
+Open [the call page](http://127.0.0.1:18884/) on the same Mac. To replay a recording instead, stop the demo with Ctrl+C and run:
+
+```bash
+python run_duplex.py --model-root "$MODEL_ROOT" --audio "$AUDIO" --output reply.wav
+```
+
+`serve_web.py`, `run_duplex.py` and `hf_duplex.py` select MLX on a Mac where it is installed and PyTorch elsewhere. Override this with `--backend torch` or `--backend mlx`. The MLX backend decodes greedy AR only. SelfSpec and rejection sampling still need the PyTorch backend and an NVIDIA GPU.
+
+One 12-minute call with the web demo on an M1 Max with 64 GB kept up with real time. All 1,800 Thinker steps finished within the 400 ms budget, with a median of 163 ms, a 95th percentile of 305 ms and a maximum of 359 ms. Playback of 357 seconds of speech had one gap of 79 ms. Step time grows with the context. The median rose from 144 ms in the first minute to 177 ms in the twelfth. That call used `--capacity 65536`. Shorter calls also ran in real time on an M5 Pro with 48 GB.
+
+The process used 22 to 27 GB during the 12-minute call. Leave about 28 GB of memory free. When other applications fill the memory, macOS swaps out part of the weights and the first steps of a call can take seconds. Loading a model limits the MLX buffer cache to 2 GB so that memory stays flat on long calls.
+
+The default context of 32,768 tokens lasts roughly 9 to 11 minutes, since quiet chunks use tokens too. The call then ends and asks the caller to start a new one. Pass a larger `--capacity` to `serve_web.py` for longer calls. The attention cache takes about 2 GB per 32,768 tokens.
+
+The Thinker and the Talker language model run in the BF16 of the checkpoint. Expert routing, the recurrent state and the waveform decoder use FP32. On M5 GPUs, MLX multiplies FP32 matrices at [reduced precision](https://github.com/ml-explore/mlx/issues/3534) by default. The package sets `MLX_ENABLE_TF32=0` on import to keep full precision, unless you set the variable yourself.
+
+To compare the Talker with the PyTorch implementation, run the checkpoint test. It replays the same random draws through both in FP32, with PyTorch on the CPU.
+
+```bash
+python -m pip install pytest
+LLADA_LIVE_TALKER="$MODEL_ROOT/talker" python -m pytest -q tests/test_mlx.py
+```
+
 ## Run both models on one GPU
 
 ```bash

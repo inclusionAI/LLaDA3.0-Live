@@ -19,23 +19,26 @@ class StandaloneTests(unittest.TestCase):
 
         thinker = deps("requirements-hf.txt")
         talker = deps("requirements-tts.txt") | {"torch"}
+        mlx = deps("requirements-mlx.txt")
         self.assertFalse(
-            {"sglang", "sglang_omni", "tensorrt", "onnx"} & (thinker | talker)
+            {"sglang", "sglang_omni", "tensorrt", "onnx"} & (thinker | talker | mlx)
         )
-        for directory in (".", "scripts", "benchmarks", "llada_live_thinker", "llada_live_tts"):
-            allowed = sys.stdlib_module_names | (
-                talker if directory == "llada_live_tts" else thinker
-            )
+        packages = ("llada_live_thinker", "llada_live_tts", "llada_live_mlx")
+        for directory in (".", "scripts", "benchmarks", *packages):
+            allowed = sys.stdlib_module_names | {
+                "llada_live_tts": talker,
+                "llada_live_mlx": mlx | {"llada_live_thinker", "llada_live_tts"},
+            }.get(directory, thinker)
             if directory in (".", "benchmarks"):
                 allowed = allowed | {"hf_duplex", "llada_live_thinker"}
             if directory == ".":
-                allowed = allowed | {"llada_live_tts", "scripts", "web"}
+                allowed = allowed | {"llada_live_tts", "llada_live_mlx", "mlx", "scripts", "web"}
             for path in (ROOT / directory).glob("*.py"):
                 for node in ast.walk(ast.parse(path.read_text())):
                     if isinstance(node, ast.ImportFrom):
                         if node.level:
                             self.assertEqual(node.level, 1)
-                            self.assertIn(directory, ("llada_live_thinker", "llada_live_tts"))
+                            self.assertIn(directory, packages)
                             self.assertTrue(
                                 (path.parent / (node.module + ".py")).is_file()
                             )
