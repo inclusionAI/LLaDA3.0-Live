@@ -5,7 +5,7 @@
 <h1 align="center">LLaDA3.0-Live · Transformers</h1>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/ARXIV_ID"><img src="https://img.shields.io/badge/Technical%20Report-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report"></a>
+  <a href="https://arxiv.org/abs/2612.44721"><img src="https://img.shields.io/badge/Technical%20Report-2612.44721-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report on arXiv (2612.44721)"></a>
   <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
   <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
   <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
@@ -13,6 +13,7 @@
   <a href="#talk-on-one-gpu"><img src="https://img.shields.io/badge/Quick%20Start-Web%20Demo-1677ff" alt="Quick start with the web demo"></a>
   <a href="#model-architecture"><img src="https://img.shields.io/badge/Model-Architecture-0f897d" alt="Model architecture"></a>
   <a href="docs/cookbook/llada_live_hf.md"><img src="https://img.shields.io/badge/Inference-Cookbook-7254d8" alt="Inference Cookbook"></a>
+  <a href="#bibtex"><img src="https://img.shields.io/badge/Cite-BibTeX-b5212f" alt="BibTeX"></a>
 </p>
 
 Run a full-duplex conversation in Chinese or English on one GPU with Transformers and PyTorch. The Thinker keeps listening as the Talker speaks. The web demo can preview a task request while you continue talking.
@@ -20,7 +21,7 @@ Run a full-duplex conversation in Chinese or English on one GPU with Transformer
 ## ✨ Highlights
 
 - 🎙️ **Full-duplex conversation.** LLaDA3.0-Live scored **94.3/100** on the Artificial Analysis Intelligence Index Conversational Dynamics benchmark. On Full-Duplex-Bench v1.5, it stopped speaking **600 ms** after an interruption began and replied **990 ms** after it ended, on average.
-- 🤖 **Asynchronous delegation.** In the [Skydive-like PoC](../examples/agent_venus/README.md), you can give [Agent-Venus](https://github.com/inclusionAI/Agent-Venus) new instructions by voice while it works on your desktop. LLaDA3.0-Live achieved **53.0% Pass@1** on [Full-Duplex-Bench v3](#full-duplex-benchmarks) with each of three backends.
+- 🤖 **Asynchronous delegation.** In the [Skydive-like PoC](../examples/agent_venus/README.md), you can give [Agent-Venus](https://github.com/inclusionAI/Agent-Venus) new instructions by voice while it works on your desktop. LLaDA3.0-Live achieved up to **53.0% Pass@1** on [Full-Duplex-Bench v3](#full-duplex-benchmarks), the highest score among the open-source systems evaluated.
 - ⚡ **Self-speculative decoding.** The Thinker drafts tokens with block diffusion and verifies them autoregressively on the same backbone. The self-speculative variant averaged **2.63 tokens per forward pass**.
 - 🔊 **Expressive speech.** The Talker streams **24 kHz** audio with control over pitch, speaking rate, loudness, emotion, dialect, and nonverbal sounds. It produced its first frame about **10 ms** after synthesis began.
 
@@ -84,9 +85,9 @@ The encoder converts each 400 ms chunk of 16 kHz mono audio into five embeddings
 
 ## Full-Duplex Benchmarks
 
-![LLaDA3.0-Live scores 94.3 out of 100 on conversational dynamics and 53.0% Pass@1 on task delegation. Mean turn-taking, stop, and post-interruption reply times are 0.73, 0.60, and 0.99 seconds.](../assets/duplex-benchmarks.png)
+![LLaDA3.0-Live scores 94.3 out of 100 on conversational dynamics and up to 53.0% Pass@1 on task delegation. Mean turn-taking, stop, and post-interruption reply times are 0.73, 0.60, and 0.99 seconds.](../assets/duplex-benchmarks.png)
 
-*The upper panels show the top nine results per benchmark. LLaDA3.0-Live scored 53.0% Pass@1 on Full-Duplex-Bench v3 with each backend (Qwen3.5-9B, DeepSeek4.1-Flash, and Ling3.2-Flash). Hosted API latencies exclude measured network round-trip time.*
+*The upper panels show the top nine results per benchmark. The Full-Duplex-Bench v3 chart shows the best result for LLaDA3.0-Live. Pass@1 was 53.0% with DeepSeek4.1-Flash or Ling3.3-Flash and 49.0% with Qwen3.5-9B. Hosted API latencies exclude measured network round-trip time.*
 
 ## Python API and Guides
 
@@ -106,3 +107,25 @@ Import the streaming Talker with `from llada_live_tts import LLaDA3LiveTalker`. 
 Review custom code before using the Transformers Auto classes. The inference source is distributed under the [Apache License 2.0](LICENSE).
 
 To include the figures in a standalone source export, keep `assets/` alongside `hf/` and `web/`.
+
+## BibTeX
+
+If you use LLaDA3.0-Live in your research, please cite our [technical report (arXiv:2612.44721)](https://arxiv.org/abs/2612.44721).
+
+```bibtex
+@article{LLaDA3Live,
+  title = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
+  author = {Haoxing Chen and Kun Chen and Xueyi Chen and Zhiyu Cui and
+            Jinjie Gu and Zhangxuan Gu and Yuge Huang and Yilei Jiang and
+            Zhenzhong Lan and Hao Li and Jianguo Li and Yuke Li and
+            Huabin Liu and Haoxuan Liu and Kaiyang Liu and Jian Liu and
+            Lin Liu and Zihang Liu and Yuxuan Lou and Yuxin Ma and
+            Guobin Ma and Xiusong Sun and Renhe Sun and Ye Tao and
+            Qi Wang and Huanyu Wang and Weiqiang Wang and Lingxiao Wei and
+            Jincenzi Wu and Rumeng Wu and Yipeng Xing and Chenyi Yan and
+            Kai Yang and Yingtao Zhang and Zhihui Zhang and Yuan Zhou and
+            Liwang Zhu and Pengcheng Zhu},
+  journal = {arXiv preprint arXiv:2612.44721},
+  year = {2026}
+}
+```

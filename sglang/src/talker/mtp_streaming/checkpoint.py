@@ -77,9 +77,10 @@ def require(config, **fields):
 
 
 class Checkpoint:
-    def __init__(self, root):
+    def __init__(self, root, *, filename="model.safetensors", opener=safe_open):
         self.root = self.tokenizer = Path(root)
-        self.weights = self.root / "model.safetensors"
+        self.weights = self.root / filename
+        self.opener = opener
         config = self.config = read(self.root / "config.json")
         require(
             config,
@@ -165,6 +166,9 @@ class Checkpoint:
             vocab_size=2048,
         )
 
+    def _parameter(self, source, key):
+        return source.get_tensor(key).float()
+
     def graph(self, stage, shared=None, *, classes=None):
         if stage not in STAGES:
             raise ValueError(stage)
@@ -175,19 +179,19 @@ class Checkpoint:
             "acoustic": ("mtp.", "feedback.", "model.codec_embedding."),
         }[stage]
         params = {}
-        with safe_open(self.weights, framework="pt") as f:
+        with self.opener(self.weights, framework="pt") as f:
             for key in f.keys():
                 name = key.removeprefix("talker.")
                 if name.startswith(selected):
                     if shared is not None and name in shared:
                         params[name] = shared[name]
                     else:
-                        params[name] = f.get_tensor(key).float()
+                        params[name] = self._parameter(f, key)
                         if shared is not None and name.startswith("mtp."):
                             shared[name] = params[name]
         classes = classes or {}
         if stage == "acoustic":
-            with safe_open(self.weights, framework="pt") as f:
+            with self.opener(self.weights, framework="pt") as f:
                 # Match the BF16 load followed by FP32 export used by the training runtime.
                 weights = {
                     k.removeprefix("speech_decoder."): f.get_tensor(k).bfloat16().float()
@@ -218,7 +222,7 @@ class Checkpoint:
                 [[self.config["tts_" + s + "_token_id"] for s in ("bos", "eos", "pad")]]
             )
         ).split(1, 1)
-        with safe_open(self.weights, framework="pt") as f:
+        with self.opener(self.weights, framework="pt") as f:
             codec = f.get_tensor(
                 "talker.model.codec_embedding.weight"
             ).float()

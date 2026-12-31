@@ -8,18 +8,19 @@ import threading
 import time
 
 import numpy as np
-from transformers import AutoTokenizer
-
-from llada_live_thinker import LLaDA3LiveForConditionalGeneration
 
 SAMPLES = 6400
 
 
 def load_tokenizer(path):
+    from transformers import AutoTokenizer
+
     return AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
 
 
 def load_model(path):
+    from llada_live_thinker import LLaDA3LiveForConditionalGeneration
+
     return LLaDA3LiveForConditionalGeneration.from_pretrained(
         path,
         local_files_only=True,

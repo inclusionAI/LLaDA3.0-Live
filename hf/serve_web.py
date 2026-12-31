@@ -21,7 +21,6 @@ from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Response
 
 from hf_duplex import SAMPLES, load_model, load_tokenizer, timed_step
-from llada_live_tts import LLaDA3LiveTalker
 from llada_live_tts.instruct import select_instruct
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -265,16 +264,23 @@ class Conversation:
 
 
 async def main(args):
+    from llada_live_tts import LLaDA3LiveTalker
+
     path = args.model_root / "thinker"
     tokenizer = load_tokenizer(path)
     model = load_model(path)
     talker = LLaDA3LiveTalker.from_pretrained(args.model_root / "talker")
+    await serve_models(args, tokenizer, model, talker, "HF")
+
+
+async def serve_models(args, tokenizer, model, talker, backend):
+    path = args.model_root / "thinker"
     talker.prewarm()
     cfg = json.loads((path / "config.json").read_text())["duplex"]
     default = cfg["system_prompt"]
     status = dict(
-        frontend="LLaDA3 Live · HF",
-        tts="LLaDA-Live Talker (MTP) · PyTorch",
+        frontend=f"LLaDA3 Live · {backend}",
+        tts=f"LLaDA-Live Talker (MTP) · {getattr(talker, 'backend', 'PyTorch')}",
         chunk_ms=[400],
         playback_lead_ms=400,
         worker_ready=False,

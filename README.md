@@ -5,7 +5,7 @@
 <h1 align="center">LLaDA3.0-Live<br>Listening, Speaking, and Delegating in Real-Time Full Duplex</h1>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/ARXIV_ID"><img src="https://img.shields.io/badge/Technical%20Report-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report"></a>
+  <a href="https://arxiv.org/abs/2612.44721"><img src="https://img.shields.io/badge/Technical%20Report-2612.44721-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report on arXiv (2612.44721)"></a>
   <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
   <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
   <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
@@ -20,12 +20,12 @@
   Ant Group
 </p>
 
-**LLaDA3.0-Live** is a full-duplex speech-to-speech model for Chinese and English. It keeps listening while it speaks, so it can continue through a brief “mm-hmm,” pause when you interrupt, and revise a task while an agent works in the background.
+**LLaDA3.0-Live** is an open-source, full-duplex speech-to-speech model for Chinese and English. It listens while it speaks, so it can keep talking through a brief “mm-hmm” or pause when you interrupt. If an agent is searching in the background, you can say “Actually, check Friday instead” to update the request by voice.
 
 ## ✨ Highlights
 
 - 🎙️ **Full-duplex conversation.** LLaDA3.0-Live scored **94.3/100** on the Artificial Analysis Intelligence Index Conversational Dynamics benchmark. On Full-Duplex-Bench v1.5, it stopped speaking **600 ms** after an interruption began and replied **990 ms** after it ended, on average.
-- 🤖 **Asynchronous delegation.** You can give [Agent-Venus](https://github.com/inclusionAI/Agent-Venus) new instructions by voice while it works on your desktop. LLaDA3.0-Live achieved **53.0% Pass@1** on [Full-Duplex-Bench v3](assets/duplex-benchmarks.png) with each of three backends.
+- 🤖 **Asynchronous delegation.** You can give [Agent-Venus](https://github.com/inclusionAI/Agent-Venus) new instructions by voice while it works on your desktop. LLaDA3.0-Live achieved up to **53.0% Pass@1** on [Full-Duplex-Bench v3](assets/duplex-benchmarks.png), the highest score among the open-source systems evaluated.
 - ⚡ **Self-speculative decoding.** The Thinker drafts tokens with block diffusion and verifies them autoregressively on the same backbone. The self-speculative variant averaged **2.63 tokens per forward pass**.
 - 🔊 **Expressive speech.** The Talker streams **24 kHz** audio with control over pitch, speaking rate, loudness, emotion, dialect, and nonverbal sounds. It produced its first frame about **10 ms** after synthesis began.
 
@@ -43,9 +43,9 @@ The encoder converts each 400 ms chunk of 16 kHz mono audio into five embeddings
 
 ## 📊 Evaluation Results
 
-![LLaDA3.0-Live scores 94.3 out of 100 on conversational dynamics and 53.0% Pass@1 on task delegation. Mean turn-taking, stop, and post-interruption reply times are 0.73, 0.60, and 0.99 seconds.](assets/duplex-benchmarks.png)
+![LLaDA3.0-Live scores 94.3 out of 100 on conversational dynamics and up to 53.0% Pass@1 on task delegation. Mean turn-taking, stop, and post-interruption reply times are 0.73, 0.60, and 0.99 seconds.](assets/duplex-benchmarks.png)
 
-*The upper panels show the top nine results per benchmark. LLaDA3.0-Live scored 53.0% Pass@1 on Full-Duplex-Bench v3 with each backend (Qwen3.5-9B, DeepSeek4.1-Flash, and Ling3.2-Flash). Hosted API latencies exclude measured network round-trip time.*
+*The upper panels show the top nine results per benchmark. The Full-Duplex-Bench v3 chart shows the best result for LLaDA3.0-Live. Pass@1 was 53.0% with DeepSeek4.1-Flash or Ling3.3-Flash and 49.0% with Qwen3.5-9B. Hosted API latencies exclude measured network round-trip time.*
 
 ### Decoding Efficiency
 
@@ -56,6 +56,13 @@ In a separate spoken question answering test, enabling CUDA Graph increased thro
 ## 📌 Quick Start
 
 Use [Transformers and PyTorch](hf/README.md) for a single conversation on one GPU. For concurrent calls, see the [SGLang deployment guide](sglang/docs/cookbook/llada_live.md). Both runtimes use the [same checkpoint](docs/cookbook/README.md#use-one-checkpoint) and [browser client](web/).
+
+### Local inference with GGUF
+
+- **[llama.cpp + GGML](docs/cookbook/llada_live_gguf.md)** — Start a single-user voice call in your browser or replay a WAV file on CPU, CUDA, Metal, or Vulkan. The native runtime runs without PyTorch.
+- **[MLX on Apple silicon](docs/cookbook/llada_live_mlx.md)** (experimental) — Replay a WAV file and synthesize a spoken reply offline. Prepare the Thinker cache from GGUF before the first run.
+
+Both paths use [GGUF weights](docs/cookbook/llada_live_gguf.md#get-the-weights) and greedy autoregressive decoding. Keep the GGUF files separate from the original checkpoint. For self-speculative decoding, use Transformers or SGLang with the original checkpoint.
 
 ### Web demo on one GPU
 
@@ -75,7 +82,7 @@ hf download inclusionAI/LLaDA3.0-Live --revision "$REVISION" --local-dir "$MODEL
 
 Open [the call page](http://127.0.0.1:18884/) on the GPU host. Select **Microphone**, start a call, and ask for a story. Interrupt with “Make it shorter” while the assistant is speaking. You can also select **Audio file** to try a recording. The demo previews delegation requests locally. It does not execute them.
 
-Both runtimes default to greedy autoregressive decoding. To try self-speculative decoding in the [Transformers web demo](hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu), append `--mode self_spec` to the launch command. Add `--sampling rejection` for rejection sampling on speech tokens.
+Transformers and SGLang default to greedy autoregressive decoding. To try self-speculative decoding in the [Transformers web demo](hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu), append `--mode self_spec` to the launch command. Add `--sampling rejection` for rejection sampling on speech tokens.
 
 ### Replay a recording
 
@@ -119,22 +126,22 @@ The source code is licensed under the [Apache License 2.0](LICENSE). The serving
 
 ## BibTeX
 
-If you use LLaDA3.0-Live in your research, please cite the technical report.
+If you use LLaDA3.0-Live in your research, please cite our [technical report (arXiv:2612.44721)](https://arxiv.org/abs/2612.44721).
 
 ```bibtex
-@techreport{chen2026llada3live,
-  title       = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
-  author      = {Chen, Haoxing and Chen, Kun and Chen, Xueyi and Cui, Zhiyu and
-                 Gu, Jinjie and Gu, Zhangxuan and Huang, Yuge and Jiang, Yilei and
-                 Lan, Zhenzhong and Li, Hao and Li, Jianguo and Li, Yuke and
-                 Liu, Huabin and Liu, Haoxuan and Liu, Kaiyang and Liu, Jian and
-                 Liu, Lin and Liu, Zihang and Lou, Yuxuan and Ma, Yuxin and
-                 Ma, Guobin and Sun, Xiusong and Sun, Renhe and Tao, Ye and
-                 Wang, Qi and Wang, Huanyu and Wang, Weiqiang and Wei, Lingxiao and
-                 Wu, Jincenzi and Wu, Rumeng and Xing, Yipeng and Yan, Chenyi and
-                 Yang, Kai and Zhang, Yingtao and Zhang, Zhihui and Zhou, Yuan and
-                 Zhu, Liwang and Zhu, Pengcheng},
-  institution = {Ant Group},
-  year        = {2026}
+@article{LLaDA3Live,
+  title = {{LLaDA3.0-Live}: Listening, Speaking, and Delegating in Real-Time Full Duplex},
+  author = {Haoxing Chen and Kun Chen and Xueyi Chen and Zhiyu Cui and
+            Jinjie Gu and Zhangxuan Gu and Yuge Huang and Yilei Jiang and
+            Zhenzhong Lan and Hao Li and Jianguo Li and Yuke Li and
+            Huabin Liu and Haoxuan Liu and Kaiyang Liu and Jian Liu and
+            Lin Liu and Zihang Liu and Yuxuan Lou and Yuxin Ma and
+            Guobin Ma and Xiusong Sun and Renhe Sun and Ye Tao and
+            Qi Wang and Huanyu Wang and Weiqiang Wang and Lingxiao Wei and
+            Jincenzi Wu and Rumeng Wu and Yipeng Xing and Chenyi Yan and
+            Kai Yang and Yingtao Zhang and Zhihui Zhang and Yuan Zhou and
+            Liwang Zhu and Pengcheng Zhu},
+  journal = {arXiv preprint arXiv:2612.44721},
+  year = {2026}
 }
 ```
