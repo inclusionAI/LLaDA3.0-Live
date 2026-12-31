@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import torch
 
 from hf_duplex import (
     add_prompt_options,
@@ -16,7 +15,6 @@ from hf_duplex import (
     load_tokenizer,
     selected_prompt,
 )
-from llada_live_tts import LLaDA3LiveTalker
 from llada_live_tts.instruct import select_instruct
 
 
@@ -76,6 +74,9 @@ def synthesize_reply(talker, call, frames, tokenizer, language, metrics):
 
 
 def main():
+    import torch
+    from llada_live_tts import LLaDA3LiveTalker
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--model-root",

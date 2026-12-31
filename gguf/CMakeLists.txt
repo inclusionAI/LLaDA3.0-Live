@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.20)
+project(llada_live_gguf LANGUAGES C CXX)
+set(LLAMA_CPP "" CACHE PATH "Checkout of the pinned upstream llama.cpp revision")
+if(NOT EXISTS "${LLAMA_CPP}/include/llama.h")
+    message(FATAL_ERROR "Set -DLLAMA_CPP=/path/to/llama.cpp")
+endif()
+set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
+foreach(feature APP COMMON TESTS TOOLS SERVER EXAMPLES)
+    set(LLAMA_BUILD_${feature} OFF CACHE BOOL "" FORCE)
+endforeach()
+add_subdirectory("${LLAMA_CPP}" llama EXCLUDE_FROM_ALL)
+add_library(live SHARED live.cpp speech.cpp)
+target_compile_features(live PRIVATE cxx_std_17)
+target_link_libraries(live PRIVATE llama ggml ggml-cpu ggml-base)
+find_package(OpenMP QUIET)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(live PRIVATE OpenMP::OpenMP_CXX)
+endif()
+set_target_properties(live PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
+# In a headless macOS session the default may be nil even with a usable GPU.
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND TARGET ggml-metal)
+    set_property(SOURCE "${LLAMA_CPP}/ggml/src/ggml-metal/ggml-metal-device.m"
+        TARGET_DIRECTORY ggml-metal APPEND PROPERTY COMPILE_OPTIONS
+        "-include" "${CMAKE_CURRENT_SOURCE_DIR}/metal_device.h")
+endif()

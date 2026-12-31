@@ -233,7 +233,7 @@ def resolve_device(device="auto"):
 
 class TorchRuntime(StreamingRuntime):
     def __init__(self, root, device="auto"):
-        raw = Checkpoint(root)
+        raw = root if isinstance(root, Checkpoint) else Checkpoint(root)
         self.root = raw.root
         self.manifest = raw.manifest(format_name="llada_live_tts")
 
@@ -251,5 +251,10 @@ class TorchRuntime(StreamingRuntime):
                 self.conditioning = {
                     k: v.to(self.device) for k, v in conditioning.items()
                 }
-            self.stages[name] = TorchStage(name, module.to(self.device), freq)
+            module.to(self.device)
+            if name == "mtp_prefix" and isinstance(root, Checkpoint):
+                # Reuse GGUF buffers in the acoustic graph.
+                for key in shared:
+                    shared[key] = module[key]
+            self.stages[name] = TorchStage(name, module, freq)
         self._initialize(raw.tokenizer)

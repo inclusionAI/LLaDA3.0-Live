@@ -57,6 +57,13 @@ In a separate spoken question answering test, enabling CUDA Graph increased thro
 
 Use [Transformers and PyTorch](hf/README.md) for a single conversation on one GPU. For concurrent calls, see the [SGLang deployment guide](sglang/docs/cookbook/llada_live.md). Both runtimes use the [same checkpoint](docs/cookbook/README.md#use-one-checkpoint) and [browser client](web/).
 
+### Local inference with GGUF
+
+- **[llama.cpp + GGML](docs/cookbook/llada_live_gguf.md)** — Start a single-user voice call in your browser or replay a WAV file on CPU, CUDA, Metal, or Vulkan. The native runtime runs without PyTorch.
+- **[MLX on Apple silicon](docs/cookbook/llada_live_mlx.md)** (experimental) — Replay a WAV file and synthesize a spoken reply offline. Prepare the Thinker cache from GGUF before the first run.
+
+Both paths use [GGUF weights](docs/cookbook/llada_live_gguf.md#get-the-weights) and greedy autoregressive decoding. Keep the GGUF files separate from the original checkpoint. For self-speculative decoding, use Transformers or SGLang with the original checkpoint.
+
 ### Web demo on one GPU
 
 Start at the repository root on Linux with Python 3.12 and a BF16-capable NVIDIA GPU. Replace `YOUR_REVIEWED_COMMIT_HASH` with a reviewed [checkpoint revision](https://huggingface.co/inclusionAI/LLaDA3.0-Live/commits/main). Keep each revision in its own directory outside the source tree.
@@ -75,7 +82,7 @@ hf download inclusionAI/LLaDA3.0-Live --revision "$REVISION" --local-dir "$MODEL
 
 Open [the call page](http://127.0.0.1:18884/) on the GPU host. Select **Microphone**, start a call, and ask for a story. Interrupt with “Make it shorter” while the assistant is speaking. You can also select **Audio file** to try a recording. The demo previews delegation requests locally. It does not execute them.
 
-Both runtimes default to greedy autoregressive decoding. To try self-speculative decoding in the [Transformers web demo](hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu), append `--mode self_spec` to the launch command. Add `--sampling rejection` for rejection sampling on speech tokens.
+Transformers and SGLang default to greedy autoregressive decoding. To try self-speculative decoding in the [Transformers web demo](hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu), append `--mode self_spec` to the launch command. Add `--sampling rejection` for rejection sampling on speech tokens.
 
 ### Replay a recording
 

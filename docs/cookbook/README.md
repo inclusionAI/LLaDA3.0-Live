@@ -4,6 +4,8 @@ Start with a clean shell for each runtime. The guides live with their implementa
 
 | Goal | Working directory | Guide |
 | --- | --- | --- |
+| Start a local voice call or replay a WAV file with GGUF | Repository root | [llama.cpp + GGML](llada_live_gguf.md) |
+| Replay a WAV file on Apple silicon | Repository root | [MLX (experimental)](llada_live_mlx.md) |
 | Start a browser call on one GPU | `hf/` | [HF Web demo](../../hf/docs/cookbook/llada_live_hf.md#web-demo-on-one-gpu) |
 | Replay a recording on one GPU | `hf/` | [Transformers and PyTorch](../../hf/docs/cookbook/llada_live_hf.md) |
 | Stream PCM through a Python session | `hf/` | [Python API](../../hf/docs/cookbook/llada_live_hf.md#python-api) |
@@ -13,7 +15,9 @@ Start with a clean shell for each runtime. The guides live with their implementa
 
 ## Use one checkpoint
 
-Download a single [Hugging Face snapshot](https://huggingface.co/inclusionAI/LLaDA3.0-Live) outside the checkout. Replace REVISION with a reviewed commit hash. Use a new destination for every revision. The local path works offline after download.
+For llama.cpp and MLX, [select GGUF weights](llada_live_gguf.md#get-the-weights) in a separate directory. For MLX, [prepare the Thinker cache](llada_live_mlx.md#prepare-one-cache) before replay.
+
+For HF and SGLang, download a single [Hugging Face snapshot](https://huggingface.co/inclusionAI/LLaDA3.0-Live) outside the checkout. Replace REVISION with a reviewed commit hash. Use a new destination for every revision. The local path works offline after download.
 
 ```bash
 python -m pip install huggingface_hub
@@ -33,11 +37,13 @@ Pass `--model-root "$MODEL_ROOT"` to `hf/run_duplex.py`. In `sglang/config/local
 
 ## Export one implementation
 
-Run from the repository root. Both packages use the same [browser client](../../web/index.html). Keep `web/` next to the chosen runtime. Change into `hf/` or `sglang/` after extraction.
+Run from the repository root. Keep the shared [browser client](../../web/index.html) next to the chosen runtime. After extraction, run HF or SGLang from its own directory. Run the GGUF and MLX examples from the extraction root with the shared `hf/` sources in place.
 
 ```bash
 git archive --format=tar.gz -o llada-live-hf.tar.gz HEAD hf web
 git archive --format=tar.gz -o llada-live-sglang.tar.gz HEAD sglang web
+git archive --format=tar.gz -o llada-live-gguf.tar.gz HEAD gguf hf web LICENSE LEGAL.md \
+  docs/cookbook/llada_live_gguf.md docs/cookbook/llada_live_mlx.md
 ```
 
 To run a complete source check, follow the [release instructions](../../CONTRIBUTING.md#release-checks).

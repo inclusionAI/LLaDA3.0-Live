@@ -16,3 +16,8 @@ __pycache__/
 /dist/
 /checkpoints/
 /results/
+
+*.gguf
+/gguf/build*/
+/gguf/liblive.so
+/gguf/liblive.dylib

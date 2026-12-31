@@ -164,10 +164,28 @@ class LLaDA3LiveDuplexSession:
                 generator=rng,
                 speech_policy=policy,
             )
-        self.cache = model.new_cache(capacity)
-        model(input_ids=self._tensor(system), past_key_values=self.cache, logits_to_keep=1)
+        self.cache = self._prefill(system, capacity)
         if self.cache.length != len(system):
             raise RuntimeError("System prefill did not commit the full prefix")
+
+    def _prefill(self, system, capacity):
+        cache = self.model.new_cache(capacity)
+        self.model(input_ids=self._tensor(system), past_key_values=cache, logits_to_keep=1)
+        return cache
+
+    def _generate(self, ids, offset, vectors):
+        embeds = self.model.get_input_embeddings()(self._tensor(ids))
+        embeds[:, offset : offset + 5] = vectors
+        generate = self.model.generate_self_spec if self.mode == "self_spec" else self.model.generate
+        return generate(
+            inputs_embeds=embeds,
+            past_key_values=self.cache,
+            max_new_tokens=self.max_new_tokens,
+            eos_token_id=self.protocol.im_end,
+            use_cuda_graph=False,
+            return_stats=True,
+            **self.generation_options,
+        )
 
     def _tensor(self, ids):
         return torch.tensor([ids], device=self.model.device, dtype=torch.long)
@@ -198,18 +216,7 @@ class LLaDA3LiveDuplexSession:
             raise ValueError("Context exhausted. Open a new session")
         try:
             vectors = self._encode(wave)
-            embeds = self.model.get_input_embeddings()(self._tensor(ids))
-            embeds[:, offset : offset + 5] = vectors
-            generate = self.model.generate_self_spec if self.mode == "self_spec" else self.model.generate
-            reply = generate(
-                inputs_embeds=embeds,
-                past_key_values=self.cache,
-                max_new_tokens=self.max_new_tokens,
-                eos_token_id=self.protocol.im_end,
-                use_cuda_graph=False,
-                return_stats=True,
-                **self.generation_options,
-            )
+            reply = self._generate(ids, offset, vectors)
             output = reply.sequences[0].tolist()
             if self.cache.length != before + len(ids) + len(output):
                 raise RuntimeError("Incorrect duplex KV commit boundary")
