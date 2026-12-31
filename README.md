@@ -7,8 +7,11 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2612.44721"><img src="https://img.shields.io/badge/Technical%20Report-2612.44721-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report on arXiv (2612.44721)"></a>
   <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
+  <br>
   <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
   <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
+  <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF" title="Hugging Face GGUF weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-GGUF-yellow" alt="Hugging Face GGUF weights"></a>
+  <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live-GUFF" title="ModelScope GGUF weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-GGUF-624aff" alt="ModelScope GGUF weights"></a>
   <br>
   <a href="#web-demo-on-one-gpu"><img src="https://img.shields.io/badge/Quick%20Start-Web%20Demo-1677ff" alt="Quick start with the web demo"></a>
   <a href="sglang/docs/cookbook/llada_live.md"><img src="https://img.shields.io/badge/SGLang-Serving-7254d8" alt="SGLang serving guide"></a>
@@ -62,7 +65,7 @@ Use [Transformers and PyTorch](hf/README.md) for a single conversation on one GP
 - **[llama.cpp + GGML](docs/cookbook/llada_live_gguf.md)** — Start a single-user voice call in your browser or replay a WAV file on CPU, CUDA, Metal, or Vulkan. The native runtime runs without PyTorch.
 - **[MLX on Apple silicon](docs/cookbook/llada_live_mlx.md)** (experimental) — Replay a WAV file and synthesize a spoken reply offline. Prepare the Thinker cache from GGUF before the first run.
 
-Both paths use [GGUF weights](docs/cookbook/llada_live_gguf.md#get-the-weights) and greedy autoregressive decoding. Keep the GGUF files separate from the original checkpoint. For self-speculative decoding, use Transformers or SGLang with the original checkpoint.
+Download GGUF weights from [Hugging Face](https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF) or [ModelScope](https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live-GUFF). Follow the [weight selection guide](docs/cookbook/llada_live_gguf.md#get-the-weights) and keep the files separate from the original checkpoint. Both paths use greedy autoregressive decoding. For self-speculative decoding, use Transformers or SGLang with the original checkpoint.
 
 ### Web demo on one GPU
 

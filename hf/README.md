@@ -7,8 +7,11 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2612.44721"><img src="https://img.shields.io/badge/Technical%20Report-2612.44721-b5212f.svg?logo=arxiv&amp;logoColor=white" alt="Technical Report on arXiv (2612.44721)"></a>
   <a href="https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/"><img src="https://img.shields.io/badge/Blog-00857C.svg?logo=readme&amp;logoColor=white" alt="Blog"></a>
+  <br>
   <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live" title="Hugging Face weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LLaDA3.0--Live-yellow" alt="Hugging Face weights"></a>
   <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live" title="ModelScope weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-LLaDA3.0--Live-624aff" alt="ModelScope weights"></a>
+  <a href="https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF" title="Hugging Face GGUF weights"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-GGUF-yellow" alt="Hugging Face GGUF weights"></a>
+  <a href="https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live-GUFF" title="ModelScope GGUF weights"><img src="https://img.shields.io/badge/%F0%9F%A4%96%20Checkpoint-GGUF-624aff" alt="ModelScope GGUF weights"></a>
   <br>
   <a href="#talk-on-one-gpu"><img src="https://img.shields.io/badge/Quick%20Start-Web%20Demo-1677ff" alt="Quick start with the web demo"></a>
   <a href="#model-architecture"><img src="https://img.shields.io/badge/Model-Architecture-0f897d" alt="Model architecture"></a>

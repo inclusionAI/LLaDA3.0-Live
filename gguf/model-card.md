@@ -52,13 +52,13 @@ memory also includes working buffers, context and model caches.
 
 ### Download only the selected files
 
-Install the Hugging Face CLI and set `REPO_ID` to the identifier of this
-GGUF repository. Keep the directory layout. Skip this step if your
-snapshot is already local.
+Get the GGUF files from [Hugging Face](https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF) or [ModelScope](https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live-GUFF).
+The following example uses the Hugging Face CLI. Keep the directory layout.
+Skip this step if your snapshot is already local.
 
 ```bash
 export GGUF_ROOT="$HOME/models/LLaDA3.0-Live-GGUF"
-hf download "$REPO_ID" --local-dir "$GGUF_ROOT" \
+hf download inclusionAI/LLaDA3.0-Live-GUFF --local-dir "$GGUF_ROOT" \
   --include "LLaDA3.0-Live-Thinker-Q4_K_M.gguf" \
   "thinker/audio.gguf" "thinker/*.json" "thinker/*.jinja" \
   "talker/talker-Q5_0.gguf" "talker/*.json"

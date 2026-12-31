@@ -96,16 +96,16 @@ LLaDA3.0-Live-GGUF/
   talker/    talker-Q5_0.gguf, config.json, tokenizer files
 ```
 
-For a hosted copy install the optional Hugging Face CLI with
-`python -m pip install huggingface_hub` and set `REPO_ID` and `REVISION` to the GGUF repository
-identifier and revision. Skip the download if the files are already local.
+Download the weights from [Hugging Face](https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF) or [ModelScope](https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live-GUFF).
+For the Hugging Face CLI example below, install `huggingface_hub` and set `REVISION` to a reviewed commit hash.
+Skip the download if the files are already local.
 
 ```bash
 export GGUF_ROOT=/path/to/LLaDA3.0-Live-GGUF
 export PROFILE=Q4_K_M
 export VOICE=Q5_0
 export ENCODER=audio.gguf
-hf download "$REPO_ID" --revision "$REVISION" --local-dir "$GGUF_ROOT" \
+hf download inclusionAI/LLaDA3.0-Live-GUFF --revision "$REVISION" --local-dir "$GGUF_ROOT" \
     --include "LLaDA3.0-Live-Thinker-$PROFILE.gguf" "thinker/$ENCODER" \
     "thinker/*.json" "thinker/*.jinja" "talker/*.json" "talker/talker-$VOICE.gguf"
 ```

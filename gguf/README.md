@@ -1,8 +1,9 @@
 # LLaDA3.0-Live · GGUF
 
 Run from the **repository root**. Follow the [GGUF cookbook](../docs/cookbook/llada_live_gguf.md)
-to build the native library and make a single Web call. Start with one
-Thinker, one audio encoder and one Talker from the same GGUF snapshot.
+to build the native library and make a single Web call. Download GGUF weights from
+[Hugging Face](https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF) or [ModelScope](https://modelscope.cn/models/inclusionAI/LLaDA3.0-Live-GUFF).
+Choose one Thinker, one audio encoder and one Talker from the same snapshot.
 See the [weight guide](model-card.md) for size and precision options. Keep the sibling `hf/` and `web/`
 directories for the shared protocol and Web server. The native runner
 uses the dependencies in [requirements.txt](requirements.txt).
